@@ -23,6 +23,11 @@
 #     `git status --porcelain` must show no untracked files under openapi/.
 #     Any diff or untracked file = committed output drifted from the contract.
 #
+# Check 4 -- Java client compile (issue #26 / ADR 0003):
+#   * for each current openapi/<service>/v<info.version>/java tree discovered
+#     in check 1, run `mvn -B -DskipTests compile` (JDK 21 in CI)
+#   * fails on any compile error; does not patch pom compiler target
+#
 # Usage: scripts/validate.sh
 set -eu
 
@@ -92,7 +97,6 @@ while IFS="$(printf '\t')" read -r SERVICE VERSION; do
     ./scripts/gen-openapi-python.sh --service "$SERVICE" --version "$VERSION" --force
     ./scripts/gen-openapi-java.sh --service "$SERVICE" --version "$VERSION"
 done < "$PAIRS_FILE"
-rm -f "$PAIRS_FILE"
 
 say "checking for committed/generated drift"
 DIFF_FILE=$(mktemp "${TMPDIR:-/tmp}/xq-validate-diff.XXXXXX")
@@ -110,5 +114,19 @@ if [ -n "$UNTRACKED" ]; then
     printf '%s\n' "$UNTRACKED" >&2
     die "untracked files under openapi/; commit regenerated output or remove strays"
 fi
+
+# --- Check 4: Java client compile (JDK 21 in CI) -----------------------------
+say "compiling Java clients (mvn -B -DskipTests compile)"
+command -v mvn >/dev/null 2>&1 || die "mvn not found on PATH"
+
+while IFS="$(printf '\t')" read -r SERVICE VERSION; do
+    [ -n "$SERVICE" ] || continue
+    JAVA_DIR="openapi/$SERVICE/$VERSION/java"
+    [ -f "$JAVA_DIR/pom.xml" ] || die "missing pom.xml: $JAVA_DIR/pom.xml"
+    say "mvn compile $JAVA_DIR"
+    (cd "$JAVA_DIR" && mvn -B -DskipTests compile) \
+        || die "Java compile failed: $JAVA_DIR"
+done < "$PAIRS_FILE"
+rm -f "$PAIRS_FILE"
 
 say "contract validation passed"
