@@ -13,19 +13,20 @@
 
 package com.experiencequality.routineservice.model;
 
-import com.google.gson.annotations.SerializedName;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
  * Model tests for Progress
  */
-public class ProgressTest {
+class ProgressTest {
     /**
      * Model tests for Progress
      */
     @Test
-    public void testProgress() {
+    void testProgress() {
         // TODO: test Progress
     }
 

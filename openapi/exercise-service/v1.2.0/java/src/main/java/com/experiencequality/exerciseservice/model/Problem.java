@@ -13,81 +13,66 @@
 
 package com.experiencequality.exerciseservice.model;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.StringJoiner;
 import java.util.Objects;
+import java.util.Map;
+import java.util.HashMap;
 import com.experiencequality.exerciseservice.model.ProblemViolationsInner;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonParseException;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.reflect.TypeToken;
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import com.experiencequality.exerciseservice.invoker.JSON;
-
+import com.experiencequality.exerciseservice.invoker.ApiClient;
 /**
  * Problem
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.26.0")
+@JsonPropertyOrder({
+  Problem.JSON_PROPERTY_TYPE,
+  Problem.JSON_PROPERTY_TITLE,
+  Problem.JSON_PROPERTY_STATUS,
+  Problem.JSON_PROPERTY_DETAIL,
+  Problem.JSON_PROPERTY_CODE,
+  Problem.JSON_PROPERTY_VIOLATIONS
+})
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class Problem {
-  public static final String SERIALIZED_NAME_TYPE = "type";
-  @SerializedName(SERIALIZED_NAME_TYPE)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_TYPE = "type";
+  
   private String type;
 
-  public static final String SERIALIZED_NAME_TITLE = "title";
-  @SerializedName(SERIALIZED_NAME_TITLE)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_TITLE = "title";
+  
   private String title;
 
-  public static final String SERIALIZED_NAME_STATUS = "status";
-  @SerializedName(SERIALIZED_NAME_STATUS)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_STATUS = "status";
+  
   private Integer status;
 
-  public static final String SERIALIZED_NAME_DETAIL = "detail";
-  @SerializedName(SERIALIZED_NAME_DETAIL)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_DETAIL = "detail";
+  
   private String detail;
 
-  public static final String SERIALIZED_NAME_CODE = "code";
-  @SerializedName(SERIALIZED_NAME_CODE)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_CODE = "code";
+  
   private String code;
 
-  public static final String SERIALIZED_NAME_VIOLATIONS = "violations";
-  @SerializedName(SERIALIZED_NAME_VIOLATIONS)
-  @javax.annotation.Nullable
-  private List<ProblemViolationsInner> violations = new ArrayList<>();
+  public static final String JSON_PROPERTY_VIOLATIONS = "violations";
+  
+  private @Nullable List<ProblemViolationsInner> violations = new ArrayList<>();
 
-  public Problem() {
+  public Problem() { 
   }
 
-  public Problem type(@javax.annotation.Nonnull String type) {
+  public Problem type(String type) {
     this.type = type;
     return this;
   }
@@ -96,17 +81,22 @@ public class Problem {
    * Get type
    * @return type
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_TYPE, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getType() {
     return type;
   }
 
-  public void setType(@javax.annotation.Nonnull String type) {
+
+  @JsonProperty(value = JSON_PROPERTY_TYPE, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setType(String type) {
     this.type = type;
   }
 
 
-  public Problem title(@javax.annotation.Nonnull String title) {
+  public Problem title(String title) {
     this.title = title;
     return this;
   }
@@ -115,17 +105,22 @@ public class Problem {
    * Get title
    * @return title
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_TITLE, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getTitle() {
     return title;
   }
 
-  public void setTitle(@javax.annotation.Nonnull String title) {
+
+  @JsonProperty(value = JSON_PROPERTY_TITLE, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setTitle(String title) {
     this.title = title;
   }
 
 
-  public Problem status(@javax.annotation.Nonnull Integer status) {
+  public Problem status(Integer status) {
     this.status = status;
     return this;
   }
@@ -136,17 +131,22 @@ public class Problem {
    * maximum: 599
    * @return status
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_STATUS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Integer getStatus() {
     return status;
   }
 
-  public void setStatus(@javax.annotation.Nonnull Integer status) {
+
+  @JsonProperty(value = JSON_PROPERTY_STATUS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setStatus(Integer status) {
     this.status = status;
   }
 
 
-  public Problem detail(@javax.annotation.Nonnull String detail) {
+  public Problem detail(String detail) {
     this.detail = detail;
     return this;
   }
@@ -155,17 +155,22 @@ public class Problem {
    * Get detail
    * @return detail
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_DETAIL, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getDetail() {
     return detail;
   }
 
-  public void setDetail(@javax.annotation.Nonnull String detail) {
+
+  @JsonProperty(value = JSON_PROPERTY_DETAIL, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setDetail(String detail) {
     this.detail = detail;
   }
 
 
-  public Problem code(@javax.annotation.Nonnull String code) {
+  public Problem code(String code) {
     this.code = code;
     return this;
   }
@@ -174,17 +179,22 @@ public class Problem {
    * Get code
    * @return code
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_CODE, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getCode() {
     return code;
   }
 
-  public void setCode(@javax.annotation.Nonnull String code) {
+
+  @JsonProperty(value = JSON_PROPERTY_CODE, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCode(String code) {
     this.code = code;
   }
 
 
-  public Problem violations(@javax.annotation.Nullable List<ProblemViolationsInner> violations) {
+  public Problem violations(@Nullable List<ProblemViolationsInner> violations) {
     this.violations = violations;
     return this;
   }
@@ -201,17 +211,24 @@ public class Problem {
    * Get violations
    * @return violations
    */
-  @javax.annotation.Nullable
-  public List<ProblemViolationsInner> getViolations() {
+  
+  @JsonProperty(value = JSON_PROPERTY_VIOLATIONS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public @Nullable List<ProblemViolationsInner> getViolations() {
     return violations;
   }
 
-  public void setViolations(@javax.annotation.Nullable List<ProblemViolationsInner> violations) {
+
+  @JsonProperty(value = JSON_PROPERTY_VIOLATIONS, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setViolations(@Nullable List<ProblemViolationsInner> violations) {
     this.violations = violations;
   }
 
 
-
+  /**
+   * Return true if this Problem object is equal to o.
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -256,121 +273,74 @@ public class Problem {
     return o == null ? "null" : o.toString().replace("\n", "\n    ");
   }
 
-
-  public static HashSet<String> openapiFields;
-  public static HashSet<String> openapiRequiredFields;
-
-  static {
-    // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("type", "title", "status", "detail", "code", "violations"));
-
-    // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("type", "title", "status", "detail", "code"));
+  /**
+   * Convert the instance into URL query string.
+   *
+   * @return URL query string
+   */
+  public String toUrlQueryString() {
+    return toUrlQueryString(null);
   }
 
   /**
-   * Validates the JSON Element and throws an exception if issues found
+   * Convert the instance into URL query string.
    *
-   * @param jsonElement JSON Element
-   * @throws IOException if the JSON Element is invalid with respect to Problem
+   * @param prefix prefix of the query string
+   * @return URL query string
    */
-  public static void validateJsonElement(JsonElement jsonElement) throws IOException {
-      if (jsonElement == null) {
-        if (!Problem.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in Problem is not found in the empty JSON string", Problem.openapiRequiredFields.toString()));
-        }
-      }
-
-      Set<Map.Entry<String, JsonElement>> entries = jsonElement.getAsJsonObject().entrySet();
-      // check to see if the JSON string contains additional fields
-      for (Map.Entry<String, JsonElement> entry : entries) {
-        if (!Problem.openapiFields.contains(entry.getKey())) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `Problem` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
-        }
-      }
-
-      // check to make sure all required properties/fields are present in the JSON string
-      for (String requiredField : Problem.openapiRequiredFields) {
-        if (jsonElement.getAsJsonObject().get(requiredField) == null) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field `%s` is not found in the JSON string: %s", requiredField, jsonElement.toString()));
-        }
-      }
-        JsonObject jsonObj = jsonElement.getAsJsonObject();
-      if (!jsonObj.get("type").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `type` to be a primitive type in the JSON string but got `%s`", jsonObj.get("type").toString()));
-      }
-      if (!jsonObj.get("title").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `title` to be a primitive type in the JSON string but got `%s`", jsonObj.get("title").toString()));
-      }
-      if (!jsonObj.get("detail").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `detail` to be a primitive type in the JSON string but got `%s`", jsonObj.get("detail").toString()));
-      }
-      if (!jsonObj.get("code").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `code` to be a primitive type in the JSON string but got `%s`", jsonObj.get("code").toString()));
-      }
-      if (jsonObj.get("violations") != null && !jsonObj.get("violations").isJsonNull()) {
-        JsonArray jsonArrayviolations = jsonObj.getAsJsonArray("violations");
-        if (jsonArrayviolations != null) {
-          // ensure the json data is an array
-          if (!jsonObj.get("violations").isJsonArray()) {
-            throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `violations` to be an array in the JSON string but got `%s`", jsonObj.get("violations").toString()));
-          }
-
-          // validate the optional field `violations` (array)
-          for (int i = 0; i < jsonArrayviolations.size(); i++) {
-            ProblemViolationsInner.validateJsonElement(jsonArrayviolations.get(i));
-          };
-        }
-      }
-  }
-
-  public static class CustomTypeAdapterFactory implements TypeAdapterFactory {
-    @SuppressWarnings("unchecked")
-    @Override
-    public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-       if (!Problem.class.isAssignableFrom(type.getRawType())) {
-         return null; // this class only serializes 'Problem' and its subtypes
-       }
-       final TypeAdapter<JsonElement> elementAdapter = gson.getAdapter(JsonElement.class);
-       final TypeAdapter<Problem> thisAdapter
-                        = gson.getDelegateAdapter(this, TypeToken.get(Problem.class));
-
-       return (TypeAdapter<T>) new TypeAdapter<Problem>() {
-           @Override
-           public void write(JsonWriter out, Problem value) throws IOException {
-             JsonObject obj = thisAdapter.toJsonTree(value).getAsJsonObject();
-             elementAdapter.write(out, obj);
-           }
-
-           @Override
-           public Problem read(JsonReader in) throws IOException {
-             JsonElement jsonElement = elementAdapter.read(in);
-             validateJsonElement(jsonElement);
-             return thisAdapter.fromJsonTree(jsonElement);
-           }
-
-       }.nullSafe();
+  public String toUrlQueryString(String prefix) {
+    String suffix = "";
+    String containerSuffix = "";
+    String containerPrefix = "";
+    if (prefix == null) {
+      // style=form, explode=true, e.g. /pet?name=cat&type=manx
+      prefix = "";
+    } else {
+      // deepObject style e.g. /pet?id[name]=cat&id[type]=manx
+      prefix = prefix + "[";
+      suffix = "]";
+      containerSuffix = "]";
+      containerPrefix = "[";
     }
-  }
 
-  /**
-   * Create an instance of Problem given an JSON string
-   *
-   * @param jsonString JSON string
-   * @return An instance of Problem
-   * @throws IOException if the JSON string is invalid with respect to Problem
-   */
-  public static Problem fromJson(String jsonString) throws IOException {
-    return JSON.getGson().fromJson(jsonString, Problem.class);
-  }
+    StringJoiner joiner = new StringJoiner("&");
 
-  /**
-   * Convert an instance of Problem to an JSON string
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    return JSON.getGson().toJson(this);
+    // add `type` to the URL query string
+    if (getType() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%stype%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getType()))));
+    }
+
+    // add `title` to the URL query string
+    if (getTitle() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%stitle%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTitle()))));
+    }
+
+    // add `status` to the URL query string
+    if (getStatus() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sstatus%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getStatus()))));
+    }
+
+    // add `detail` to the URL query string
+    if (getDetail() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sdetail%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getDetail()))));
+    }
+
+    // add `code` to the URL query string
+    if (getCode() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%scode%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCode()))));
+    }
+
+    // add `violations` to the URL query string
+    if (getViolations() != null) {
+      for (int i = 0; i < getViolations().size(); i++) {
+        if (getViolations().get(i) != null) {
+          joiner.add(getViolations().get(i).toUrlQueryString(String.format(java.util.Locale.ROOT, "%sviolations%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
+    return joiner.toString();
   }
 }
 

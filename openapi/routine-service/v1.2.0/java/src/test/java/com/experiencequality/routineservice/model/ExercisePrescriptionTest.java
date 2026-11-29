@@ -13,28 +13,28 @@
 
 package com.experiencequality.routineservice.model;
 
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.math.BigDecimal;
 import java.util.Arrays;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
  * Model tests for ExercisePrescription
  */
-public class ExercisePrescriptionTest {
+class ExercisePrescriptionTest {
     private final ExercisePrescription model = new ExercisePrescription();
 
     /**
      * Model tests for ExercisePrescription
      */
     @Test
-    public void testExercisePrescription() {
+    void testExercisePrescription() {
         // TODO: test ExercisePrescription
     }
 
@@ -42,7 +42,7 @@ public class ExercisePrescriptionTest {
      * Test the property 'name'
      */
     @Test
-    public void nameTest() {
+    void nameTest() {
         // TODO: test name
     }
 
@@ -50,7 +50,7 @@ public class ExercisePrescriptionTest {
      * Test the property 'sets'
      */
     @Test
-    public void setsTest() {
+    void setsTest() {
         // TODO: test sets
     }
 
@@ -58,7 +58,7 @@ public class ExercisePrescriptionTest {
      * Test the property 'repetitions'
      */
     @Test
-    public void repetitionsTest() {
+    void repetitionsTest() {
         // TODO: test repetitions
     }
 
@@ -66,7 +66,7 @@ public class ExercisePrescriptionTest {
      * Test the property 'weightKg'
      */
     @Test
-    public void weightKgTest() {
+    void weightKgTest() {
         // TODO: test weightKg
     }
 

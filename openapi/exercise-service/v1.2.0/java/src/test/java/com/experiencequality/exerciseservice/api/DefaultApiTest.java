@@ -18,6 +18,7 @@ import com.experiencequality.exerciseservice.model.CreateExerciseLogRequest;
 import com.experiencequality.exerciseservice.model.ExerciseLog;
 import com.experiencequality.exerciseservice.model.ExerciseLogPage;
 import com.experiencequality.exerciseservice.model.ExerciseSummary;
+import org.jspecify.annotations.Nullable;
 import com.experiencequality.exerciseservice.model.Problem;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
 
 /**
  * API tests for DefaultApi
@@ -35,45 +38,64 @@ public class DefaultApiTest {
 
     private final DefaultApi api = new DefaultApi();
 
+    
     /**
      * Create an exercise log for the authenticated user.
      *
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void createExerciseLogTest() throws ApiException {
         CreateExerciseLogRequest createExerciseLogRequest = null;
-        ExerciseLog response = api.createExerciseLog(createExerciseLogRequest);
+        ExerciseLog response = 
+        api.createExerciseLog(createExerciseLogRequest);
+        
         // TODO: test validations
     }
-
+    
     /**
      * Get one exercise log owned by the authenticated user.
      *
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void getExerciseLogTest() throws ApiException {
         Long exerciseLogId = null;
-        ExerciseLog response = api.getExerciseLog(exerciseLogId);
+        ExerciseLog response = 
+        api.getExerciseLog(exerciseLogId);
+        
         // TODO: test validations
     }
-
+    
     /**
      * List distinct exercise names used by the authenticated user.
      *
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void listDistinctExercisesTest() throws ApiException {
-        List<ExerciseSummary> response = api.listDistinctExercises();
+        List<ExerciseSummary> response = 
+        api.listDistinctExercises();
+        
         // TODO: test validations
     }
-
+    
     /**
      * List the authenticated user&#39;s exercise logs.
      *
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void listExerciseLogsTest() throws ApiException {
@@ -82,8 +104,10 @@ public class DefaultApiTest {
         String sort = null;
         Integer limit = null;
         String cursor = null;
-        ExerciseLogPage response = api.listExerciseLogs(exerciseName, exerciseNames, sort, limit, cursor);
+        ExerciseLogPage response = 
+        api.listExerciseLogs(exerciseName, exerciseNames, sort, limit, cursor);
+        
         // TODO: test validations
     }
-
+    
 }

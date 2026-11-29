@@ -13,69 +13,54 @@
 
 package com.experiencequality.routineservice.model;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.StringJoiner;
 import java.util.Objects;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import java.util.Map;
+import java.util.HashMap;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.math.BigDecimal;
 import java.util.Arrays;
+import org.jspecify.annotations.Nullable;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonParseException;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.reflect.TypeToken;
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import com.experiencequality.routineservice.invoker.JSON;
-
+import com.experiencequality.routineservice.invoker.ApiClient;
 /**
  * ExercisePrescription
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.26.0")
+@JsonPropertyOrder({
+  ExercisePrescription.JSON_PROPERTY_NAME,
+  ExercisePrescription.JSON_PROPERTY_SETS,
+  ExercisePrescription.JSON_PROPERTY_REPETITIONS,
+  ExercisePrescription.JSON_PROPERTY_WEIGHT_KG
+})
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class ExercisePrescription {
-  public static final String SERIALIZED_NAME_NAME = "name";
-  @SerializedName(SERIALIZED_NAME_NAME)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_NAME = "name";
+  
   private String name;
 
-  public static final String SERIALIZED_NAME_SETS = "sets";
-  @SerializedName(SERIALIZED_NAME_SETS)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_SETS = "sets";
+  
   private Integer sets;
 
-  public static final String SERIALIZED_NAME_REPETITIONS = "repetitions";
-  @SerializedName(SERIALIZED_NAME_REPETITIONS)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_REPETITIONS = "repetitions";
+  
   private Integer repetitions;
 
-  public static final String SERIALIZED_NAME_WEIGHT_KG = "weightKg";
-  @SerializedName(SERIALIZED_NAME_WEIGHT_KG)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_WEIGHT_KG = "weightKg";
+  
   private BigDecimal weightKg;
 
-  public ExercisePrescription() {
+  public ExercisePrescription() { 
   }
 
-  public ExercisePrescription name(@javax.annotation.Nonnull String name) {
+  public ExercisePrescription name(String name) {
     this.name = name;
     return this;
   }
@@ -84,17 +69,22 @@ public class ExercisePrescription {
    * Get name
    * @return name
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_NAME, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getName() {
     return name;
   }
 
-  public void setName(@javax.annotation.Nonnull String name) {
+
+  @JsonProperty(value = JSON_PROPERTY_NAME, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setName(String name) {
     this.name = name;
   }
 
 
-  public ExercisePrescription sets(@javax.annotation.Nonnull Integer sets) {
+  public ExercisePrescription sets(Integer sets) {
     this.sets = sets;
     return this;
   }
@@ -105,17 +95,22 @@ public class ExercisePrescription {
    * maximum: 32767
    * @return sets
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_SETS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Integer getSets() {
     return sets;
   }
 
-  public void setSets(@javax.annotation.Nonnull Integer sets) {
+
+  @JsonProperty(value = JSON_PROPERTY_SETS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSets(Integer sets) {
     this.sets = sets;
   }
 
 
-  public ExercisePrescription repetitions(@javax.annotation.Nonnull Integer repetitions) {
+  public ExercisePrescription repetitions(Integer repetitions) {
     this.repetitions = repetitions;
     return this;
   }
@@ -126,17 +121,22 @@ public class ExercisePrescription {
    * maximum: 32767
    * @return repetitions
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_REPETITIONS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Integer getRepetitions() {
     return repetitions;
   }
 
-  public void setRepetitions(@javax.annotation.Nonnull Integer repetitions) {
+
+  @JsonProperty(value = JSON_PROPERTY_REPETITIONS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setRepetitions(Integer repetitions) {
     this.repetitions = repetitions;
   }
 
 
-  public ExercisePrescription weightKg(@javax.annotation.Nonnull BigDecimal weightKg) {
+  public ExercisePrescription weightKg(BigDecimal weightKg) {
     this.weightKg = weightKg;
     return this;
   }
@@ -146,17 +146,24 @@ public class ExercisePrescription {
    * minimum: 0
    * @return weightKg
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_WEIGHT_KG, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public BigDecimal getWeightKg() {
     return weightKg;
   }
 
-  public void setWeightKg(@javax.annotation.Nonnull BigDecimal weightKg) {
+
+  @JsonProperty(value = JSON_PROPERTY_WEIGHT_KG, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setWeightKg(BigDecimal weightKg) {
     this.weightKg = weightKg;
   }
 
 
-
+  /**
+   * Return true if this ExercisePrescription object is equal to o.
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -197,98 +204,59 @@ public class ExercisePrescription {
     return o == null ? "null" : o.toString().replace("\n", "\n    ");
   }
 
-
-  public static HashSet<String> openapiFields;
-  public static HashSet<String> openapiRequiredFields;
-
-  static {
-    // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("name", "sets", "repetitions", "weightKg"));
-
-    // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("name", "sets", "repetitions", "weightKg"));
+  /**
+   * Convert the instance into URL query string.
+   *
+   * @return URL query string
+   */
+  public String toUrlQueryString() {
+    return toUrlQueryString(null);
   }
 
   /**
-   * Validates the JSON Element and throws an exception if issues found
+   * Convert the instance into URL query string.
    *
-   * @param jsonElement JSON Element
-   * @throws IOException if the JSON Element is invalid with respect to ExercisePrescription
+   * @param prefix prefix of the query string
+   * @return URL query string
    */
-  public static void validateJsonElement(JsonElement jsonElement) throws IOException {
-      if (jsonElement == null) {
-        if (!ExercisePrescription.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in ExercisePrescription is not found in the empty JSON string", ExercisePrescription.openapiRequiredFields.toString()));
-        }
-      }
-
-      Set<Map.Entry<String, JsonElement>> entries = jsonElement.getAsJsonObject().entrySet();
-      // check to see if the JSON string contains additional fields
-      for (Map.Entry<String, JsonElement> entry : entries) {
-        if (!ExercisePrescription.openapiFields.contains(entry.getKey())) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `ExercisePrescription` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
-        }
-      }
-
-      // check to make sure all required properties/fields are present in the JSON string
-      for (String requiredField : ExercisePrescription.openapiRequiredFields) {
-        if (jsonElement.getAsJsonObject().get(requiredField) == null) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field `%s` is not found in the JSON string: %s", requiredField, jsonElement.toString()));
-        }
-      }
-        JsonObject jsonObj = jsonElement.getAsJsonObject();
-      if (!jsonObj.get("name").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));
-      }
-  }
-
-  public static class CustomTypeAdapterFactory implements TypeAdapterFactory {
-    @SuppressWarnings("unchecked")
-    @Override
-    public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-       if (!ExercisePrescription.class.isAssignableFrom(type.getRawType())) {
-         return null; // this class only serializes 'ExercisePrescription' and its subtypes
-       }
-       final TypeAdapter<JsonElement> elementAdapter = gson.getAdapter(JsonElement.class);
-       final TypeAdapter<ExercisePrescription> thisAdapter
-                        = gson.getDelegateAdapter(this, TypeToken.get(ExercisePrescription.class));
-
-       return (TypeAdapter<T>) new TypeAdapter<ExercisePrescription>() {
-           @Override
-           public void write(JsonWriter out, ExercisePrescription value) throws IOException {
-             JsonObject obj = thisAdapter.toJsonTree(value).getAsJsonObject();
-             elementAdapter.write(out, obj);
-           }
-
-           @Override
-           public ExercisePrescription read(JsonReader in) throws IOException {
-             JsonElement jsonElement = elementAdapter.read(in);
-             validateJsonElement(jsonElement);
-             return thisAdapter.fromJsonTree(jsonElement);
-           }
-
-       }.nullSafe();
+  public String toUrlQueryString(String prefix) {
+    String suffix = "";
+    String containerSuffix = "";
+    String containerPrefix = "";
+    if (prefix == null) {
+      // style=form, explode=true, e.g. /pet?name=cat&type=manx
+      prefix = "";
+    } else {
+      // deepObject style e.g. /pet?id[name]=cat&id[type]=manx
+      prefix = prefix + "[";
+      suffix = "]";
+      containerSuffix = "]";
+      containerPrefix = "[";
     }
-  }
 
-  /**
-   * Create an instance of ExercisePrescription given an JSON string
-   *
-   * @param jsonString JSON string
-   * @return An instance of ExercisePrescription
-   * @throws IOException if the JSON string is invalid with respect to ExercisePrescription
-   */
-  public static ExercisePrescription fromJson(String jsonString) throws IOException {
-    return JSON.getGson().fromJson(jsonString, ExercisePrescription.class);
-  }
+    StringJoiner joiner = new StringJoiner("&");
 
-  /**
-   * Convert an instance of ExercisePrescription to an JSON string
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    return JSON.getGson().toJson(this);
+    // add `name` to the URL query string
+    if (getName() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sname%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getName()))));
+    }
+
+    // add `sets` to the URL query string
+    if (getSets() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%ssets%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSets()))));
+    }
+
+    // add `repetitions` to the URL query string
+    if (getRepetitions() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%srepetitions%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getRepetitions()))));
+    }
+
+    // add `weightKg` to the URL query string
+    if (getWeightKg() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sweightKg%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWeightKg()))));
+    }
+
+    return joiner.toString();
   }
 }
 

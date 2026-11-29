@@ -13,28 +13,28 @@
 
 package com.experiencequality.exerciseservice.model;
 
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
  * Model tests for ExerciseSummary
  */
-public class ExerciseSummaryTest {
+class ExerciseSummaryTest {
     private final ExerciseSummary model = new ExerciseSummary();
 
     /**
      * Model tests for ExerciseSummary
      */
     @Test
-    public void testExerciseSummary() {
+    void testExerciseSummary() {
         // TODO: test ExerciseSummary
     }
 
@@ -42,7 +42,7 @@ public class ExerciseSummaryTest {
      * Test the property 'exerciseName'
      */
     @Test
-    public void exerciseNameTest() {
+    void exerciseNameTest() {
         // TODO: test exerciseName
     }
 
@@ -50,7 +50,7 @@ public class ExerciseSummaryTest {
      * Test the property 'logCount'
      */
     @Test
-    public void logCountTest() {
+    void logCountTest() {
         // TODO: test logCount
     }
 
@@ -58,7 +58,7 @@ public class ExerciseSummaryTest {
      * Test the property 'lastLoggedAt'
      */
     @Test
-    public void lastLoggedAtTest() {
+    void lastLoggedAtTest() {
         // TODO: test lastLoggedAt
     }
 

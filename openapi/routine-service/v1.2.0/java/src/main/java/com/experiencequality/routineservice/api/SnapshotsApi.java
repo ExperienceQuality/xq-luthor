@@ -10,526 +10,544 @@
  * Do not edit the class manually.
  */
 
-
 package com.experiencequality.routineservice.api;
 
-import com.experiencequality.routineservice.invoker.ApiCallback;
 import com.experiencequality.routineservice.invoker.ApiClient;
 import com.experiencequality.routineservice.invoker.ApiException;
 import com.experiencequality.routineservice.invoker.ApiResponse;
 import com.experiencequality.routineservice.invoker.Configuration;
 import com.experiencequality.routineservice.invoker.Pair;
-import com.experiencequality.routineservice.invoker.ProgressRequestBody;
-import com.experiencequality.routineservice.invoker.ProgressResponseBody;
-
-import com.google.gson.reflect.TypeToken;
-
-import java.io.IOException;
-
 
 import com.experiencequality.routineservice.model.Problem;
 import com.experiencequality.routineservice.model.Snapshot;
 import java.util.UUID;
 
-import java.lang.reflect.Type;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.InputStream;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.http.HttpRequest;
+import java.nio.channels.Channels;
+import java.nio.channels.Pipe;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.StringJoiner;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
 
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class SnapshotsApi {
-    private ApiClient localVarApiClient;
-    private int localHostIndex;
-    private String localCustomBaseUrl;
-
-    public SnapshotsApi() {
-        this(Configuration.getDefaultApiClient());
-    }
-
-    public SnapshotsApi(ApiClient apiClient) {
-        this.localVarApiClient = apiClient;
-    }
-
-    public ApiClient getApiClient() {
-        return localVarApiClient;
-    }
-
-    public void setApiClient(ApiClient apiClient) {
-        this.localVarApiClient = apiClient;
-    }
-
-    public int getHostIndex() {
-        return localHostIndex;
-    }
-
-    public void setHostIndex(int hostIndex) {
-        this.localHostIndex = hostIndex;
-    }
-
-    public String getCustomBaseUrl() {
-        return localCustomBaseUrl;
-    }
-
-    public void setCustomBaseUrl(String customBaseUrl) {
-        this.localCustomBaseUrl = customBaseUrl;
-    }
-
+  /**
+   * Utility class for extending HttpRequest.Builder functionality.
+   */
+  private static class HttpRequestBuilderExtensions {
     /**
-     * Build call for captureSnapshot
-     * @param ifMatch  (required)
-     * @param idempotencyKey  (required)
-     * @param routineId  (required)
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td> Snapshot captured; older snapshots beyond retention are pruned atomically. </td><td>  * ETag -  <br>  * Location -  <br>  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 409 </td><td> Domain conflict, such as an archived routine. </td><td>  -  </td></tr>
-        <tr><td> 412 </td><td> If-Match does not match the current routine version. </td><td>  -  </td></tr>
-        <tr><td> 428 </td><td> Required If-Match header is missing. </td><td>  -  </td></tr>
-     </table>
+     * Adds additional headers to the provided HttpRequest.Builder. Useful for adding method/endpoint specific headers.
+     *
+     * @param builder the HttpRequest.Builder to which headers will be added
+     * @param headers a map of header names and values to add; may be null
+     * @return the same HttpRequest.Builder instance with the additional headers set
      */
-    public okhttp3.Call captureSnapshotCall(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull UUID routineId, final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
+    static HttpRequest.Builder withAdditionalHeaders(HttpRequest.Builder builder, Map<String, String> headers) {
+        if (headers != null) {
+            for (Map.Entry<String, String> entry : headers.entrySet()) {
+                builder.header(entry.getKey(), entry.getValue());
+            }
+        }
+        return builder;
+    }
+  }
+  private final HttpClient memberVarHttpClient;
+  private final ObjectMapper memberVarObjectMapper;
+  private final String memberVarBaseUri;
+  private final Consumer<HttpRequest.Builder> memberVarInterceptor;
+  private final Duration memberVarReadTimeout;
+  private final Consumer<HttpResponse<InputStream>> memberVarResponseInterceptor;
+  private final Consumer<HttpResponse<InputStream>> memberVarAsyncResponseInterceptor;
 
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
+  public SnapshotsApi() {
+    this(Configuration.getDefaultApiClient());
+  }
+
+  public SnapshotsApi(ApiClient apiClient) {
+    memberVarHttpClient = apiClient.getHttpClient();
+    memberVarObjectMapper = apiClient.getObjectMapper();
+    memberVarBaseUri = apiClient.getBaseUri();
+    memberVarInterceptor = apiClient.getRequestInterceptor();
+    memberVarReadTimeout = apiClient.getReadTimeout();
+    memberVarResponseInterceptor = apiClient.getResponseInterceptor();
+    memberVarAsyncResponseInterceptor = apiClient.getAsyncResponseInterceptor();
+  }
+
+
+  protected ApiException getApiException(String operationId, HttpResponse<InputStream> response) throws IOException {
+    InputStream responseBody = ApiClient.getResponseBody(response);
+    String body = null;
+    try {
+      body = responseBody == null ? null : new String(responseBody.readAllBytes());
+    } finally {
+      if (responseBody != null) {
+        responseBody.close();
+      }
+    }
+    String message = formatExceptionMessage(operationId, response.statusCode(), body);
+    return new ApiException(response.statusCode(), message, response.headers(), body);
+  }
+
+  private String formatExceptionMessage(String operationId, int statusCode, String body) {
+    if (body == null || body.isEmpty()) {
+      body = "[no body]";
+    }
+    return operationId + " call failed with: " + statusCode + " - " + body;
+  }
+
+  /**
+   * Download file from the given response.
+   *
+   * @param response Response
+   * @return File
+   * @throws ApiException If fail to read file content from response and write to disk
+   */
+  public File downloadFileFromResponse(HttpResponse<InputStream> response, InputStream responseBody) throws ApiException {
+    if (responseBody == null) {
+      throw new ApiException(new IOException("Response body is empty"));
+    }
+    try {
+      File file = prepareDownloadFile(response);
+      java.nio.file.Files.copy(responseBody, file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+      return file;
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+  }
+
+  /**
+   * <p>Prepare the file for download from the response.</p>
+   *
+   * @param response a {@link java.net.http.HttpResponse} object.
+   * @return a {@link java.io.File} object.
+   * @throws java.io.IOException if any.
+   */
+  private File prepareDownloadFile(HttpResponse<InputStream> response) throws IOException {
+    String filename = null;
+    java.util.Optional<String> contentDisposition = response.headers().firstValue("Content-Disposition");
+    if (contentDisposition.isPresent() && !"".equals(contentDisposition.get())) {
+      // Get filename from the Content-Disposition header.
+      java.util.regex.Pattern pattern = java.util.regex.Pattern.compile("filename=['\"]?([^'\"\\s]+)['\"]?");
+      java.util.regex.Matcher matcher = pattern.matcher(contentDisposition.get());
+      if (matcher.find())
+        filename = matcher.group(1);
+    }
+    File file = null;
+    if (filename != null) {
+      java.nio.file.Path tempDir = java.nio.file.Files.createTempDirectory("swagger-gen-native");
+      java.nio.file.Path filePath = java.nio.file.Files.createFile(tempDir.resolve(filename));
+      file = filePath.toFile();
+      tempDir.toFile().deleteOnExit();   // best effort cleanup
+      file.deleteOnExit(); // best effort cleanup
+    } else {
+      file = java.nio.file.Files.createTempFile("download-", "").toFile();
+      file.deleteOnExit(); // best effort cleanup
+    }
+    return file;
+  }
+
+  /**
+   * 
+   * 
+   * @param ifMatch  (required)
+   * @param idempotencyKey  (required)
+   * @param routineId  (required)
+   * @return Snapshot
+   * @throws ApiException if fails to make API call
+   */
+  public Snapshot captureSnapshot(String ifMatch, String idempotencyKey, UUID routineId) throws ApiException {
+    return captureSnapshot(ifMatch, idempotencyKey, routineId, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param ifMatch  (required)
+   * @param idempotencyKey  (required)
+   * @param routineId  (required)
+   * @param headers Optional headers to include in the request
+   * @return Snapshot
+   * @throws ApiException if fails to make API call
+   */
+  public Snapshot captureSnapshot(String ifMatch, String idempotencyKey, UUID routineId, Map<String, String> headers) throws ApiException {
+    ApiResponse<Snapshot> localVarResponse = captureSnapshotWithHttpInfo(ifMatch, idempotencyKey, routineId, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * 
+   * 
+   * @param ifMatch  (required)
+   * @param idempotencyKey  (required)
+   * @param routineId  (required)
+   * @return ApiResponse&lt;Snapshot&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Snapshot> captureSnapshotWithHttpInfo(String ifMatch, String idempotencyKey, UUID routineId) throws ApiException {
+    return captureSnapshotWithHttpInfo(ifMatch, idempotencyKey, routineId, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param ifMatch  (required)
+   * @param idempotencyKey  (required)
+   * @param routineId  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Snapshot&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Snapshot> captureSnapshotWithHttpInfo(String ifMatch, String idempotencyKey, UUID routineId, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = captureSnapshotRequestBuilder(ifMatch, idempotencyKey, routineId, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("captureSnapshot", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<Snapshot>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
         }
 
-        Object localVarPostBody = null;
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        Snapshot responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Snapshot>() {});
+        
 
-        // create path and map variables
-        String localVarPath = "/api/v1/routines/{routineId}/snapshots"
-            .replace("{" + "routineId" + "}", localVarApiClient.escapeString(routineId.toString()));
-
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
-
-        final String[] localVarAccepts = {
-            "application/json",
-            "application/problem+json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
+        return new ApiResponse<Snapshot>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
         }
+      }
+    } catch (IOException | JacksonException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
 
-        final String[] localVarContentTypes = {
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
-        }
-
-        if (ifMatch != null) {
-            localVarHeaderParams.put("If-Match", localVarApiClient.parameterToString(ifMatch));
-        }
-
-
-        if (idempotencyKey != null) {
-            localVarHeaderParams.put("Idempotency-Key", localVarApiClient.parameterToString(idempotencyKey));
-        }
-
-
-        String[] localVarAuthNames = new String[] { "bearerAuth" };
-        return localVarApiClient.buildCall(basePath, localVarPath, "POST", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+  private HttpRequest.Builder captureSnapshotRequestBuilder(String ifMatch, String idempotencyKey, UUID routineId, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'ifMatch' is set
+    if (ifMatch == null) {
+      throw new ApiException(400, "Missing the required parameter 'ifMatch' when calling captureSnapshot");
+    }
+    // verify the required parameter 'idempotencyKey' is set
+    if (idempotencyKey == null) {
+      throw new ApiException(400, "Missing the required parameter 'idempotencyKey' when calling captureSnapshot");
+    }
+    // verify the required parameter 'routineId' is set
+    if (routineId == null) {
+      throw new ApiException(400, "Missing the required parameter 'routineId' when calling captureSnapshot");
     }
 
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call captureSnapshotValidateBeforeCall(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull UUID routineId, final ApiCallback _callback) throws ApiException {
-        // verify the required parameter 'ifMatch' is set
-        if (ifMatch == null) {
-            throw new ApiException("Missing the required parameter 'ifMatch' when calling captureSnapshot(Async)");
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/routines/{routineId}/snapshots"
+        .replace("{routineId}", ApiClient.urlEncode(routineId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    if (ifMatch != null) {
+      localVarRequestBuilder.header("If-Match", ifMatch.toString());
+    }
+    if (idempotencyKey != null) {
+      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * 
+   * 
+   * @param routineId  (required)
+   * @param snapshotId  (required)
+   * @return Snapshot
+   * @throws ApiException if fails to make API call
+   */
+  public Snapshot getSnapshot(UUID routineId, UUID snapshotId) throws ApiException {
+    return getSnapshot(routineId, snapshotId, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param routineId  (required)
+   * @param snapshotId  (required)
+   * @param headers Optional headers to include in the request
+   * @return Snapshot
+   * @throws ApiException if fails to make API call
+   */
+  public Snapshot getSnapshot(UUID routineId, UUID snapshotId, Map<String, String> headers) throws ApiException {
+    ApiResponse<Snapshot> localVarResponse = getSnapshotWithHttpInfo(routineId, snapshotId, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * 
+   * 
+   * @param routineId  (required)
+   * @param snapshotId  (required)
+   * @return ApiResponse&lt;Snapshot&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Snapshot> getSnapshotWithHttpInfo(UUID routineId, UUID snapshotId) throws ApiException {
+    return getSnapshotWithHttpInfo(routineId, snapshotId, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param routineId  (required)
+   * @param snapshotId  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Snapshot&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Snapshot> getSnapshotWithHttpInfo(UUID routineId, UUID snapshotId, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getSnapshotRequestBuilder(routineId, snapshotId, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getSnapshot", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<Snapshot>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
         }
 
-        // verify the required parameter 'idempotencyKey' is set
-        if (idempotencyKey == null) {
-            throw new ApiException("Missing the required parameter 'idempotencyKey' when calling captureSnapshot(Async)");
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        Snapshot responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Snapshot>() {});
+        
+
+        return new ApiResponse<Snapshot>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException | JacksonException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getSnapshotRequestBuilder(UUID routineId, UUID snapshotId, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'routineId' is set
+    if (routineId == null) {
+      throw new ApiException(400, "Missing the required parameter 'routineId' when calling getSnapshot");
+    }
+    // verify the required parameter 'snapshotId' is set
+    if (snapshotId == null) {
+      throw new ApiException(400, "Missing the required parameter 'snapshotId' when calling getSnapshot");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/routines/{routineId}/snapshots/{snapshotId}"
+        .replace("{routineId}", ApiClient.urlEncode(routineId.toString()))
+        .replace("{snapshotId}", ApiClient.urlEncode(snapshotId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * 
+   * 
+   * @param routineId  (required)
+   * @return List&lt;Snapshot&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<Snapshot> listSnapshots(UUID routineId) throws ApiException {
+    return listSnapshots(routineId, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param routineId  (required)
+   * @param headers Optional headers to include in the request
+   * @return List&lt;Snapshot&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<Snapshot> listSnapshots(UUID routineId, Map<String, String> headers) throws ApiException {
+    ApiResponse<List<Snapshot>> localVarResponse = listSnapshotsWithHttpInfo(routineId, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * 
+   * 
+   * @param routineId  (required)
+   * @return ApiResponse&lt;List&lt;Snapshot&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<Snapshot>> listSnapshotsWithHttpInfo(UUID routineId) throws ApiException {
+    return listSnapshotsWithHttpInfo(routineId, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param routineId  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;List&lt;Snapshot&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<Snapshot>> listSnapshotsWithHttpInfo(UUID routineId, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listSnapshotsRequestBuilder(routineId, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listSnapshots", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<List<Snapshot>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
         }
 
-        // verify the required parameter 'routineId' is set
-        if (routineId == null) {
-            throw new ApiException("Missing the required parameter 'routineId' when calling captureSnapshot(Async)");
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        List<Snapshot> responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Snapshot>>() {});
+        
+
+        return new ApiResponse<List<Snapshot>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
         }
+      }
+    } catch (IOException | JacksonException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
 
-        return captureSnapshotCall(ifMatch, idempotencyKey, routineId, _callback);
-
+  private HttpRequest.Builder listSnapshotsRequestBuilder(UUID routineId, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'routineId' is set
+    if (routineId == null) {
+      throw new ApiException(400, "Missing the required parameter 'routineId' when calling listSnapshots");
     }
 
-    /**
-     * 
-     * 
-     * @param ifMatch  (required)
-     * @param idempotencyKey  (required)
-     * @param routineId  (required)
-     * @return Snapshot
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td> Snapshot captured; older snapshots beyond retention are pruned atomically. </td><td>  * ETag -  <br>  * Location -  <br>  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 409 </td><td> Domain conflict, such as an archived routine. </td><td>  -  </td></tr>
-        <tr><td> 412 </td><td> If-Match does not match the current routine version. </td><td>  -  </td></tr>
-        <tr><td> 428 </td><td> Required If-Match header is missing. </td><td>  -  </td></tr>
-     </table>
-     */
-    public Snapshot captureSnapshot(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull UUID routineId) throws ApiException {
-        ApiResponse<Snapshot> localVarResp = captureSnapshotWithHttpInfo(ifMatch, idempotencyKey, routineId);
-        return localVarResp.getData();
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/routines/{routineId}/snapshots"
+        .replace("{routineId}", ApiClient.urlEncode(routineId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
-
-    /**
-     * 
-     * 
-     * @param ifMatch  (required)
-     * @param idempotencyKey  (required)
-     * @param routineId  (required)
-     * @return ApiResponse&lt;Snapshot&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td> Snapshot captured; older snapshots beyond retention are pruned atomically. </td><td>  * ETag -  <br>  * Location -  <br>  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 409 </td><td> Domain conflict, such as an archived routine. </td><td>  -  </td></tr>
-        <tr><td> 412 </td><td> If-Match does not match the current routine version. </td><td>  -  </td></tr>
-        <tr><td> 428 </td><td> Required If-Match header is missing. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<Snapshot> captureSnapshotWithHttpInfo(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull UUID routineId) throws ApiException {
-        okhttp3.Call localVarCall = captureSnapshotValidateBeforeCall(ifMatch, idempotencyKey, routineId, null);
-        Type localVarReturnType = new TypeToken<Snapshot>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
     }
+    return localVarRequestBuilder;
+  }
 
-    /**
-     *  (asynchronously)
-     * 
-     * @param ifMatch  (required)
-     * @param idempotencyKey  (required)
-     * @param routineId  (required)
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td> Snapshot captured; older snapshots beyond retention are pruned atomically. </td><td>  * ETag -  <br>  * Location -  <br>  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 409 </td><td> Domain conflict, such as an archived routine. </td><td>  -  </td></tr>
-        <tr><td> 412 </td><td> If-Match does not match the current routine version. </td><td>  -  </td></tr>
-        <tr><td> 428 </td><td> Required If-Match header is missing. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call captureSnapshotAsync(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull String idempotencyKey, @javax.annotation.Nonnull UUID routineId, final ApiCallback<Snapshot> _callback) throws ApiException {
-
-        okhttp3.Call localVarCall = captureSnapshotValidateBeforeCall(ifMatch, idempotencyKey, routineId, _callback);
-        Type localVarReturnType = new TypeToken<Snapshot>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
-        return localVarCall;
-    }
-    /**
-     * Build call for getSnapshot
-     * @param routineId  (required)
-     * @param snapshotId  (required)
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Snapshot details. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call getSnapshotCall(@javax.annotation.Nonnull UUID routineId, @javax.annotation.Nonnull UUID snapshotId, final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
-
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
-        }
-
-        Object localVarPostBody = null;
-
-        // create path and map variables
-        String localVarPath = "/api/v1/routines/{routineId}/snapshots/{snapshotId}"
-            .replace("{" + "routineId" + "}", localVarApiClient.escapeString(routineId.toString()))
-            .replace("{" + "snapshotId" + "}", localVarApiClient.escapeString(snapshotId.toString()));
-
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
-
-        final String[] localVarAccepts = {
-            "application/json",
-            "application/problem+json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
-        }
-
-        final String[] localVarContentTypes = {
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
-        }
-
-        String[] localVarAuthNames = new String[] { "bearerAuth" };
-        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
-    }
-
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call getSnapshotValidateBeforeCall(@javax.annotation.Nonnull UUID routineId, @javax.annotation.Nonnull UUID snapshotId, final ApiCallback _callback) throws ApiException {
-        // verify the required parameter 'routineId' is set
-        if (routineId == null) {
-            throw new ApiException("Missing the required parameter 'routineId' when calling getSnapshot(Async)");
-        }
-
-        // verify the required parameter 'snapshotId' is set
-        if (snapshotId == null) {
-            throw new ApiException("Missing the required parameter 'snapshotId' when calling getSnapshot(Async)");
-        }
-
-        return getSnapshotCall(routineId, snapshotId, _callback);
-
-    }
-
-    /**
-     * 
-     * 
-     * @param routineId  (required)
-     * @param snapshotId  (required)
-     * @return Snapshot
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Snapshot details. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public Snapshot getSnapshot(@javax.annotation.Nonnull UUID routineId, @javax.annotation.Nonnull UUID snapshotId) throws ApiException {
-        ApiResponse<Snapshot> localVarResp = getSnapshotWithHttpInfo(routineId, snapshotId);
-        return localVarResp.getData();
-    }
-
-    /**
-     * 
-     * 
-     * @param routineId  (required)
-     * @param snapshotId  (required)
-     * @return ApiResponse&lt;Snapshot&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Snapshot details. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<Snapshot> getSnapshotWithHttpInfo(@javax.annotation.Nonnull UUID routineId, @javax.annotation.Nonnull UUID snapshotId) throws ApiException {
-        okhttp3.Call localVarCall = getSnapshotValidateBeforeCall(routineId, snapshotId, null);
-        Type localVarReturnType = new TypeToken<Snapshot>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
-    }
-
-    /**
-     *  (asynchronously)
-     * 
-     * @param routineId  (required)
-     * @param snapshotId  (required)
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Snapshot details. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call getSnapshotAsync(@javax.annotation.Nonnull UUID routineId, @javax.annotation.Nonnull UUID snapshotId, final ApiCallback<Snapshot> _callback) throws ApiException {
-
-        okhttp3.Call localVarCall = getSnapshotValidateBeforeCall(routineId, snapshotId, _callback);
-        Type localVarReturnType = new TypeToken<Snapshot>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
-        return localVarCall;
-    }
-    /**
-     * Build call for listSnapshots
-     * @param routineId  (required)
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Up to the two most recent snapshots, newest first. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call listSnapshotsCall(@javax.annotation.Nonnull UUID routineId, final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
-
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
-        }
-
-        Object localVarPostBody = null;
-
-        // create path and map variables
-        String localVarPath = "/api/v1/routines/{routineId}/snapshots"
-            .replace("{" + "routineId" + "}", localVarApiClient.escapeString(routineId.toString()));
-
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
-
-        final String[] localVarAccepts = {
-            "application/json",
-            "application/problem+json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
-        }
-
-        final String[] localVarContentTypes = {
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
-        }
-
-        String[] localVarAuthNames = new String[] { "bearerAuth" };
-        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
-    }
-
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call listSnapshotsValidateBeforeCall(@javax.annotation.Nonnull UUID routineId, final ApiCallback _callback) throws ApiException {
-        // verify the required parameter 'routineId' is set
-        if (routineId == null) {
-            throw new ApiException("Missing the required parameter 'routineId' when calling listSnapshots(Async)");
-        }
-
-        return listSnapshotsCall(routineId, _callback);
-
-    }
-
-    /**
-     * 
-     * 
-     * @param routineId  (required)
-     * @return List&lt;Snapshot&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Up to the two most recent snapshots, newest first. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public List<Snapshot> listSnapshots(@javax.annotation.Nonnull UUID routineId) throws ApiException {
-        ApiResponse<List<Snapshot>> localVarResp = listSnapshotsWithHttpInfo(routineId);
-        return localVarResp.getData();
-    }
-
-    /**
-     * 
-     * 
-     * @param routineId  (required)
-     * @return ApiResponse&lt;List&lt;Snapshot&gt;&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Up to the two most recent snapshots, newest first. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<List<Snapshot>> listSnapshotsWithHttpInfo(@javax.annotation.Nonnull UUID routineId) throws ApiException {
-        okhttp3.Call localVarCall = listSnapshotsValidateBeforeCall(routineId, null);
-        Type localVarReturnType = new TypeToken<List<Snapshot>>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
-    }
-
-    /**
-     *  (asynchronously)
-     * 
-     * @param routineId  (required)
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Up to the two most recent snapshots, newest first. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call listSnapshotsAsync(@javax.annotation.Nonnull UUID routineId, final ApiCallback<List<Snapshot>> _callback) throws ApiException {
-
-        okhttp3.Call localVarCall = listSnapshotsValidateBeforeCall(routineId, _callback);
-        Type localVarReturnType = new TypeToken<List<Snapshot>>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
-        return localVarCall;
-    }
 }

@@ -15,6 +15,7 @@ package com.experiencequality.routineservice.api;
 
 import com.experiencequality.routineservice.invoker.ApiException;
 import com.experiencequality.routineservice.model.ExerciseRecordPage;
+import org.jspecify.annotations.Nullable;
 import com.experiencequality.routineservice.model.Problem;
 import java.util.UUID;
 import org.junit.jupiter.api.Disabled;
@@ -24,6 +25,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
 
 /**
  * API tests for ExerciseHistoryApi
@@ -33,10 +36,14 @@ public class ExerciseHistoryApiTest {
 
     private final ExerciseHistoryApi api = new ExerciseHistoryApi();
 
+    
     /**
+     * 
+     *
      * Reads the session definition and composes matching exercise logs from Exercise Service. The caller&#39;s delegated identity must be propagated to Exercise Service. 
      *
-     * @throws ApiException if the Api call fails
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void listSessionExerciseRecordsTest() throws ApiException {
@@ -44,8 +51,10 @@ public class ExerciseHistoryApiTest {
         UUID routineId = null;
         Integer limit = null;
         String cursor = null;
-        ExerciseRecordPage response = api.listSessionExerciseRecords(sessionId, routineId, limit, cursor);
+        ExerciseRecordPage response = 
+        api.listSessionExerciseRecords(sessionId, routineId, limit, cursor);
+        
         // TODO: test validations
     }
-
+    
 }

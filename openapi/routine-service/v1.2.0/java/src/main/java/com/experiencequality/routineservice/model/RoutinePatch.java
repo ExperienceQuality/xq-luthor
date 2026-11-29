@@ -13,59 +13,46 @@
 
 package com.experiencequality.routineservice.model;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.StringJoiner;
 import java.util.Objects;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
-import java.util.Arrays;
-import org.openapitools.jackson.nullable.JsonNullable;
-
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonParseException;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.reflect.TypeToken;
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
-
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.HashMap;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import java.util.Arrays;
+import org.jspecify.annotations.Nullable;
+import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-import com.experiencequality.routineservice.invoker.JSON;
 
+import com.experiencequality.routineservice.invoker.ApiClient;
 /**
  * RoutinePatch
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.26.0")
+@JsonPropertyOrder({
+  RoutinePatch.JSON_PROPERTY_NAME,
+  RoutinePatch.JSON_PROPERTY_NOTES
+})
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class RoutinePatch {
-  public static final String SERIALIZED_NAME_NAME = "name";
-  @SerializedName(SERIALIZED_NAME_NAME)
-  @javax.annotation.Nullable
-  private String name;
+  public static final String JSON_PROPERTY_NAME = "name";
+  
+  private @Nullable String name;
 
-  public static final String SERIALIZED_NAME_NOTES = "notes";
-  @SerializedName(SERIALIZED_NAME_NOTES)
-  @javax.annotation.Nullable
-  private String notes;
+  public static final String JSON_PROPERTY_NOTES = "notes";
+  private JsonNullable<String> notes = JsonNullable.<String>undefined();
 
-  public RoutinePatch() {
+  public RoutinePatch() { 
   }
 
-  public RoutinePatch name(@javax.annotation.Nullable String name) {
+  public RoutinePatch name(@Nullable String name) {
     this.name = name;
     return this;
   }
@@ -74,18 +61,23 @@ public class RoutinePatch {
    * Get name
    * @return name
    */
-  @javax.annotation.Nullable
-  public String getName() {
+  
+  @JsonProperty(value = JSON_PROPERTY_NAME, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public @Nullable String getName() {
     return name;
   }
 
-  public void setName(@javax.annotation.Nullable String name) {
+
+  @JsonProperty(value = JSON_PROPERTY_NAME, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setName(@Nullable String name) {
     this.name = name;
   }
 
 
-  public RoutinePatch notes(@javax.annotation.Nullable String notes) {
-    this.notes = notes;
+  public RoutinePatch notes(@Nullable String notes) {
+    this.notes = JsonNullable.<String>of(notes);
     return this;
   }
 
@@ -93,17 +85,32 @@ public class RoutinePatch {
    * Get notes
    * @return notes
    */
-  @javax.annotation.Nullable
-  public String getNotes() {
-    return notes;
+  
+  @JsonIgnore
+  public @Nullable String getNotes() {
+        return notes.orElse(null);
   }
 
-  public void setNotes(@javax.annotation.Nullable String notes) {
+  @JsonProperty(value = JSON_PROPERTY_NOTES, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+
+  public JsonNullable<String> getNotes_JsonNullable() {
+    return notes;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_NOTES)
+  public void setNotes_JsonNullable(JsonNullable<String> notes) {
     this.notes = notes;
   }
 
+  public void setNotes(@Nullable String notes) {
+    this.notes = JsonNullable.<String>of(notes);
+  }
 
 
+  /**
+   * Return true if this RoutinePatch object is equal to o.
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -114,7 +121,7 @@ public class RoutinePatch {
     }
     RoutinePatch routinePatch = (RoutinePatch) o;
     return Objects.equals(this.name, routinePatch.name) &&
-        Objects.equals(this.notes, routinePatch.notes);
+        equalsNullable(this.notes, routinePatch.notes);
   }
 
   private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
@@ -123,7 +130,7 @@ public class RoutinePatch {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, notes);
+    return Objects.hash(name, hashCodeNullable(notes));
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -151,94 +158,49 @@ public class RoutinePatch {
     return o == null ? "null" : o.toString().replace("\n", "\n    ");
   }
 
-
-  public static HashSet<String> openapiFields;
-  public static HashSet<String> openapiRequiredFields;
-
-  static {
-    // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("name", "notes"));
-
-    // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(0);
+  /**
+   * Convert the instance into URL query string.
+   *
+   * @return URL query string
+   */
+  public String toUrlQueryString() {
+    return toUrlQueryString(null);
   }
 
   /**
-   * Validates the JSON Element and throws an exception if issues found
+   * Convert the instance into URL query string.
    *
-   * @param jsonElement JSON Element
-   * @throws IOException if the JSON Element is invalid with respect to RoutinePatch
+   * @param prefix prefix of the query string
+   * @return URL query string
    */
-  public static void validateJsonElement(JsonElement jsonElement) throws IOException {
-      if (jsonElement == null) {
-        if (!RoutinePatch.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in RoutinePatch is not found in the empty JSON string", RoutinePatch.openapiRequiredFields.toString()));
-        }
-      }
-
-      Set<Map.Entry<String, JsonElement>> entries = jsonElement.getAsJsonObject().entrySet();
-      // check to see if the JSON string contains additional fields
-      for (Map.Entry<String, JsonElement> entry : entries) {
-        if (!RoutinePatch.openapiFields.contains(entry.getKey())) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `RoutinePatch` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
-        }
-      }
-        JsonObject jsonObj = jsonElement.getAsJsonObject();
-      if ((jsonObj.get("name") != null && !jsonObj.get("name").isJsonNull()) && !jsonObj.get("name").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));
-      }
-      if ((jsonObj.get("notes") != null && !jsonObj.get("notes").isJsonNull()) && !jsonObj.get("notes").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `notes` to be a primitive type in the JSON string but got `%s`", jsonObj.get("notes").toString()));
-      }
-  }
-
-  public static class CustomTypeAdapterFactory implements TypeAdapterFactory {
-    @SuppressWarnings("unchecked")
-    @Override
-    public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-       if (!RoutinePatch.class.isAssignableFrom(type.getRawType())) {
-         return null; // this class only serializes 'RoutinePatch' and its subtypes
-       }
-       final TypeAdapter<JsonElement> elementAdapter = gson.getAdapter(JsonElement.class);
-       final TypeAdapter<RoutinePatch> thisAdapter
-                        = gson.getDelegateAdapter(this, TypeToken.get(RoutinePatch.class));
-
-       return (TypeAdapter<T>) new TypeAdapter<RoutinePatch>() {
-           @Override
-           public void write(JsonWriter out, RoutinePatch value) throws IOException {
-             JsonObject obj = thisAdapter.toJsonTree(value).getAsJsonObject();
-             elementAdapter.write(out, obj);
-           }
-
-           @Override
-           public RoutinePatch read(JsonReader in) throws IOException {
-             JsonElement jsonElement = elementAdapter.read(in);
-             validateJsonElement(jsonElement);
-             return thisAdapter.fromJsonTree(jsonElement);
-           }
-
-       }.nullSafe();
+  public String toUrlQueryString(String prefix) {
+    String suffix = "";
+    String containerSuffix = "";
+    String containerPrefix = "";
+    if (prefix == null) {
+      // style=form, explode=true, e.g. /pet?name=cat&type=manx
+      prefix = "";
+    } else {
+      // deepObject style e.g. /pet?id[name]=cat&id[type]=manx
+      prefix = prefix + "[";
+      suffix = "]";
+      containerSuffix = "]";
+      containerPrefix = "[";
     }
-  }
 
-  /**
-   * Create an instance of RoutinePatch given an JSON string
-   *
-   * @param jsonString JSON string
-   * @return An instance of RoutinePatch
-   * @throws IOException if the JSON string is invalid with respect to RoutinePatch
-   */
-  public static RoutinePatch fromJson(String jsonString) throws IOException {
-    return JSON.getGson().fromJson(jsonString, RoutinePatch.class);
-  }
+    StringJoiner joiner = new StringJoiner("&");
 
-  /**
-   * Convert an instance of RoutinePatch to an JSON string
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    return JSON.getGson().toJson(this);
+    // add `name` to the URL query string
+    if (getName() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sname%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getName()))));
+    }
+
+    // add `notes` to the URL query string
+    if (getNotes() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%snotes%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getNotes()))));
+    }
+
+    return joiner.toString();
   }
 }
 

@@ -14,32 +14,35 @@
 package com.experiencequality.routineservice.model;
 
 import com.experiencequality.routineservice.model.Session;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
  * Model tests for Routine
  */
-public class RoutineTest {
+class RoutineTest {
     private final Routine model = new Routine();
 
     /**
      * Model tests for Routine
      */
     @Test
-    public void testRoutine() {
+    void testRoutine() {
         // TODO: test Routine
     }
 
@@ -47,7 +50,7 @@ public class RoutineTest {
      * Test the property 'id'
      */
     @Test
-    public void idTest() {
+    void idTest() {
         // TODO: test id
     }
 
@@ -55,7 +58,7 @@ public class RoutineTest {
      * Test the property 'name'
      */
     @Test
-    public void nameTest() {
+    void nameTest() {
         // TODO: test name
     }
 
@@ -63,7 +66,7 @@ public class RoutineTest {
      * Test the property 'notes'
      */
     @Test
-    public void notesTest() {
+    void notesTest() {
         // TODO: test notes
     }
 
@@ -71,7 +74,7 @@ public class RoutineTest {
      * Test the property 'archivedAt'
      */
     @Test
-    public void archivedAtTest() {
+    void archivedAtTest() {
         // TODO: test archivedAt
     }
 
@@ -79,7 +82,7 @@ public class RoutineTest {
      * Test the property 'version'
      */
     @Test
-    public void versionTest() {
+    void versionTest() {
         // TODO: test version
     }
 
@@ -87,7 +90,7 @@ public class RoutineTest {
      * Test the property 'createdAt'
      */
     @Test
-    public void createdAtTest() {
+    void createdAtTest() {
         // TODO: test createdAt
     }
 
@@ -95,7 +98,7 @@ public class RoutineTest {
      * Test the property 'updatedAt'
      */
     @Test
-    public void updatedAtTest() {
+    void updatedAtTest() {
         // TODO: test updatedAt
     }
 
@@ -103,7 +106,7 @@ public class RoutineTest {
      * Test the property 'sessions'
      */
     @Test
-    public void sessionsTest() {
+    void sessionsTest() {
         // TODO: test sessions
     }
 

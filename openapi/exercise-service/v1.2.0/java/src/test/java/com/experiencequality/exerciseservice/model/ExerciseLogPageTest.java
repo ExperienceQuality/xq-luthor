@@ -14,29 +14,29 @@
 package com.experiencequality.exerciseservice.model;
 
 import com.experiencequality.exerciseservice.model.ExerciseLog;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
  * Model tests for ExerciseLogPage
  */
-public class ExerciseLogPageTest {
+class ExerciseLogPageTest {
     private final ExerciseLogPage model = new ExerciseLogPage();
 
     /**
      * Model tests for ExerciseLogPage
      */
     @Test
-    public void testExerciseLogPage() {
+    void testExerciseLogPage() {
         // TODO: test ExerciseLogPage
     }
 
@@ -44,7 +44,7 @@ public class ExerciseLogPageTest {
      * Test the property 'items'
      */
     @Test
-    public void itemsTest() {
+    void itemsTest() {
         // TODO: test items
     }
 
@@ -52,7 +52,7 @@ public class ExerciseLogPageTest {
      * Test the property 'nextCursor'
      */
     @Test
-    public void nextCursorTest() {
+    void nextCursorTest() {
         // TODO: test nextCursor
     }
 

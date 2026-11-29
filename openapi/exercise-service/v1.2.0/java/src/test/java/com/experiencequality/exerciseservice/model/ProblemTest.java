@@ -14,29 +14,29 @@
 package com.experiencequality.exerciseservice.model;
 
 import com.experiencequality.exerciseservice.model.ProblemViolationsInner;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
  * Model tests for Problem
  */
-public class ProblemTest {
+class ProblemTest {
     private final Problem model = new Problem();
 
     /**
      * Model tests for Problem
      */
     @Test
-    public void testProblem() {
+    void testProblem() {
         // TODO: test Problem
     }
 
@@ -44,7 +44,7 @@ public class ProblemTest {
      * Test the property 'type'
      */
     @Test
-    public void typeTest() {
+    void typeTest() {
         // TODO: test type
     }
 
@@ -52,7 +52,7 @@ public class ProblemTest {
      * Test the property 'title'
      */
     @Test
-    public void titleTest() {
+    void titleTest() {
         // TODO: test title
     }
 
@@ -60,7 +60,7 @@ public class ProblemTest {
      * Test the property 'status'
      */
     @Test
-    public void statusTest() {
+    void statusTest() {
         // TODO: test status
     }
 
@@ -68,7 +68,7 @@ public class ProblemTest {
      * Test the property 'detail'
      */
     @Test
-    public void detailTest() {
+    void detailTest() {
         // TODO: test detail
     }
 
@@ -76,7 +76,7 @@ public class ProblemTest {
      * Test the property 'code'
      */
     @Test
-    public void codeTest() {
+    void codeTest() {
         // TODO: test code
     }
 
@@ -84,7 +84,7 @@ public class ProblemTest {
      * Test the property 'violations'
      */
     @Test
-    public void violationsTest() {
+    void violationsTest() {
         // TODO: test violations
     }
 
