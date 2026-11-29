@@ -30,7 +30,7 @@ Hard constraints:
 |---|---|---|---|---|
 | OpenAPI | nodejs | **openapi-typescript** (types) + **openapi-fetch** (runtime) — **superseded for ≥ 1.2.0** by [ADR 0002](./0002-openapi-nodejs-hey-api.md) | `openapi.yaml` directly | npm devDependency + committed `package-lock.json` in the pipeline workspace |
 | OpenAPI | python | **openapi-python-client** | `openapi.yaml` directly | `uv` pinned run (`uv tool run` with `==` pin or locked via `uv.lock`); pin recorded in pipeline manifest |
-| OpenAPI | java | **openapi-generator** `java` generator, `library=okhttp-gson` | `openapi.yaml` directly | Pin generator release (Maven plugin version or CLI jar/container image digest) + JDK toolchain version |
+| OpenAPI | java | **openapi-generator** `java` generator, `library=okhttp-gson` — **superseded for ≥ 1.2.0** by [ADR 0003](./0003-openapi-java-native.md) | `openapi.yaml` directly | Pin generator release (Maven plugin version or CLI jar/container image digest) + JDK toolchain version |
 
 ### OpenAPI → nodejs: openapi-typescript + openapi-fetch
 
@@ -66,14 +66,19 @@ Hard constraints:
 
 ### OpenAPI → java: openapi-generator, `library=okhttp-gson`
 
+> **Superseded for contract semver ≥ 1.2.0** by [ADR 0003](./0003-openapi-java-native.md)
+> (`library=native`, generator 7.27.0, `NATIVE_MIN=1.2.0`). Immutable dirs
+> `v1.0.0` and `v1.1.0` remain on this okhttp-gson / 7.26.0 cell.
+
 - OkHttp + Gson client with **no Spring dependency** — correct default for a hub
   repo whose consumers' frameworks are unknown. Mature, widely used, Apache-2.0.
+  Remains the generator for frozen `v1.0.0` / `v1.1.0` java trees.
 - Rejected: **`resttemplate`** and **`webclient`** — couple every consumer to
   Spring (MVC and WebFlux respectively). Wrong default for a shared contract hub;
   individual services can generate their own Spring-flavored client if needed.
 - Considered: **`native`** (Java 11 `HttpClient` + Jackson) — attractive zero-HTTP-dep
-  option; kept as fallback if OkHttp/Gson versions conflict for consumers, but
-  okhttp-gson is the more battle-tested path.
+  option; originally kept as fallback if OkHttp/Gson versions conflict for
+  consumers. For **≥ 1.2.0**, ADR 0003 adopts `library=native` as the selected path.
 - Determinism note: openapi-generator output varies *between generator releases*
   (templates change). Pin the exact release and the JDK; the regen-diff gate will
   flag any unplanned bump.
