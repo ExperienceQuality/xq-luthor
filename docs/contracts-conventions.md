@@ -27,7 +27,7 @@ Database schema and DB clients are **not** owned by this repo. Canonical DDL and
 | `exercise-service` | **`1.2.0`** | `1.0.0`, `1.1.0` |
 | `example` | *(none — template only)* | `1.0.0` (history only; not a target) |
 
-Supersession chain for routine/exercise: **`1.0.0` → `1.1.0` → `1.2.0` (current)**. `1.2.0` is the multi-user JWT target (snapshots, cursor pagination, `exerciseNames`, required fields) plus exercise `POST /api/v1/exercise-logs` **409**. Node clients for ≥ 1.2.0 use [ADR 0002](./adr/0002-openapi-nodejs-hey-api.md). New work depends on **1.2.0**, not `1.0.0`, `1.1.0`, or `example`.
+Supersession chain for routine/exercise: **`1.0.0` → `1.1.0` → `1.2.0` (current)**. `1.2.0` is the multi-user JWT target (snapshots, cursor pagination, `exerciseNames`, required fields) plus exercise `POST /api/v1/exercise-logs` **409**. Node clients for ≥ 1.2.0 use [ADR 0002](./adr/0002-openapi-nodejs-hey-api.md). Java clients for ≥ 1.2.0 use [ADR 0003](./adr/0003-openapi-java-native.md) (`library=native`); frozen `v1.0.0` / `v1.1.0` stay on okhttp-gson. New work depends on **1.2.0**, not `1.0.0`, `1.1.0`, or `example`.
 
 ### Semver bumps (when to cut a new dir)
 
@@ -56,9 +56,9 @@ Treat any of the following as **breaking** for that service’s consumers (→ *
 
 **Client / generator (language-specific)**
 
-- A **generator or call-shape change** is a **client breaking change for that language**, even when the HTTP contract is unchanged. Example: switching TypeScript from openapi-fetch `client.GET("/path")` to `@hey-api/openapi-ts` flat `getRoutine(...)` ([ADR 0002](./adr/0002-openapi-nodejs-hey-api.md) / issue #10).
-- **Do not** apply a new generator or call shape in place to a published version dir (`v1.0.0`, `v1.1.0`, …). Ship the new shape only under a new version dir (for TypeScript, contract semver ≥ **1.2.0**).
-- Python and Java keep their existing generators unless a separate ADR changes them; the same immutability rule applies.
+- A **generator or call-shape change** is a **client breaking change for that language**, even when the HTTP contract is unchanged. Example: switching TypeScript from openapi-fetch `client.GET("/path")` to `@hey-api/openapi-ts` flat `getRoutine(...)` ([ADR 0002](./adr/0002-openapi-nodejs-hey-api.md) / issue #10); switching Java from okhttp-gson `setBearerToken` to native `setRequestInterceptor` ([ADR 0003](./adr/0003-openapi-java-native.md) / issue #23).
+- **Do not** apply a new generator or call shape in place to a published version dir (`v1.0.0`, `v1.1.0`, …). Ship the new shape only under a new version dir (for TypeScript and Java, contract semver ≥ **1.2.0**).
+- Python keeps its existing generator unless a separate ADR changes it; the same immutability rule applies.
 
 ### Deprecation
 
@@ -120,6 +120,7 @@ Tags and release files below stay for history; do **not** delete them when depre
 | routine-service / exercise-service **1.0.0** | API contracts + clients | Superseded first by **1.1.0**, then by **1.2.0** (current). Dirs/tags immutable. |
 | routine-service / exercise-service **1.1.0** | API contracts + clients | Superseded by **1.2.0**. Dirs/tags immutable. |
 | Node under `v1.0.0/` and `v1.1.0/` | TypeScript clients | Stay on the pre–ADR 0002 (openapi-fetch) generator; do **not** regenerate with the ADR 0002 toolchain. |
+| Java under `v1.0.0/` and `v1.1.0/` | Java clients | Stay on okhttp-gson `setBearerToken` ([ADR 0001](./adr/0001-codegen-tools.md)); do **not** regenerate with the ADR 0003 native toolchain. |
 
 ## Consuming clients
 
@@ -184,6 +185,35 @@ dependencies {
     implementation("com.experiencequality:routine-service-client:1.2.0")
 }
 ```
+
+### Java auth (≥ 1.2.0 native)
+
+Contract versions **≥ 1.2.0** use openapi-generator `library=native` ([ADR 0003](./adr/0003-openapi-java-native.md)). The native client does **not** generate `HttpBearerAuth` or `ApiClient.setBearerToken`. Inject the bearer token with `ApiClient.setRequestInterceptor` and a `Supplier<String>` (request context or `ThreadLocal` for multi-user). Set the interceptor on `ApiClient` **before** constructing `*Api`.
+
+```java
+import com.experiencequality.routineservice.api.RoutinesApi;
+import com.experiencequality.routineservice.invoker.ApiClient;
+
+import java.util.function.Supplier;
+
+Supplier<String> token = () -> /* request context or ThreadLocal */ System.getenv("XQ_JWT");
+
+ApiClient client = new ApiClient();
+client.setRequestInterceptor(builder -> {
+  String value = token.get();
+  if (value != null && !value.isBlank()) {
+    builder.header("Authorization", "Bearer " + value);
+  }
+});
+
+RoutinesApi routines = new RoutinesApi(client);
+```
+
+For a one-off call, leave the interceptor unset and pass a headers map (e.g. `Map.of("Authorization", "Bearer " + jwt)`). Do **not** combine both for `Authorization` and expect the map to win — the interceptor runs after the per-call headers map is copied onto the request builder.
+
+**Coexistence:** you may hold many service clients at once (e.g. routine-service + exercise-service), but only **one version of each** service. Two versions of the same artifact share Maven groupId/artifactId and Java package/class names, so they cannot coexist on one classpath.
+
+**Frozen `v1.0.0` / `v1.1.0`:** those Java clients remain okhttp-gson and still use `ApiClient.setBearerToken` / `HttpBearerAuth`. Do not call `setBearerToken` on native (≥ 1.2.0) clients — it is not present. Prefer hub docs (this file and the root README) for auth; do not treat generated package READMEs as the source of truth for the interceptor pattern.
 
 ### Node.js (npm)
 
