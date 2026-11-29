@@ -1,10 +1,6 @@
-.github/workflows/maven.yml
 .gitignore
-.travis.yml
 README.md
 api/openapi.yaml
-build.gradle
-build.sbt
 docs/CreateExerciseLogRequest.md
 docs/DefaultApi.md
 docs/ExerciseLog.md
@@ -14,15 +10,7 @@ docs/ExerciseSetRequest.md
 docs/ExerciseSummary.md
 docs/Problem.md
 docs/ProblemViolationsInner.md
-git_push.sh
-gradle.properties
-gradle/wrapper/gradle-wrapper.jar
-gradle/wrapper/gradle-wrapper.properties
-gradlew
-gradlew.bat
 pom.xml
-settings.gradle
-src/main/AndroidManifest.xml
 src/main/java/com/experiencequality/exerciseservice/api/DefaultApi.java
 src/main/java/com/experiencequality/exerciseservice/api/package-info.java
 src/main/java/com/experiencequality/exerciseservice/invoker/ApiClient.java
