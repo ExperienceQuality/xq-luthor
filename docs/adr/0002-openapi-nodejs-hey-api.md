@@ -30,8 +30,9 @@ Immutable published dirs `v1.0.0` and `v1.1.0` keep the legacy generator; **cont
 |------|--------|
 | Generator | `@hey-api/openapi-ts` **0.99.0** (CLI in `pipeline/nodejs`) |
 | SDK shape | `@hey-api/sdk` plugin, `operations.strategy: 'flat'`, `paramsStructure: 'flat'` |
-| HTTP client | `@hey-api/client-fetch` (generated Fetch client; runtime pin **0.13.1** recorded in generated `package.json` when a separate runtime package is required; output is self-contained under `src/client/`) |
+| HTTP client | Fetch client bundled inside `@hey-api/openapi-ts` since **v0.73.0**; emitted into generated output under `src/client/`. **Do not** add deprecated `@hey-api/client-fetch` **0.13.1** as a runtime dependency. |
 | TypeScript | **5.9.3** (same pin as legacy pipeline) |
+| CI Node | Exact **Node 24.x** via `actions/setup-node` (`node-version: "24"` in `.github/workflows/validate.yml`) |
 | Version cutoff | Semver **≥ 1.2.0** → hey-api; **&lt; 1.2.0** → ADR 0001 toolchain (unchanged committed output) |
 | Published artifact | `tsc` emit to `dist/` (`*.js` + `*.d.ts`); `package.json` `main`/`types`/`exports` point at `dist/` |
 | Package names | Unchanged: `@experiencequality/<service>-client` on GitHub Packages |
