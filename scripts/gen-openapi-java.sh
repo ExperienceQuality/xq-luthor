@@ -1,51 +1,57 @@
 #!/bin/sh
 # gen-openapi-java.sh — generate the committed Java client for an OpenAPI contract.
 #
-# Tooling (docs/adr/0001-codegen-tools.md): openapi-generator `java` generator with
-# library=okhttp-gson (no Spring). Consumes openapi/<service>/openapi.yaml directly;
-# no ephemeral database is involved.
+# Tooling:
+#   * semver < 1.2.0  → ADR 0001: openapi-generator java library=okhttp-gson (7.26.0)
+#   * semver ≥ 1.2.0  → ADR 0003: openapi-generator java library=native (7.27.0)
+# Consumes openapi/<service>/openapi.yaml directly; no ephemeral database.
 #
-# Resolved pins (recorded at pipeline-build time 2026-10; bump only via a
-# deliberate upgrade PR):
-#   Generator release : openapi-generator-cli 7.26.0 (latest stable at pin time)
-#   Docker image      : ghcr.io/experiencequality/openapi-generator-cli
-#                       @sha256:a304ddf1e2e5f24f68fa3153568d6174cea4959d09aa8e3db6d526fd0782326d
-#                       (multi-arch manifest digest for tag v7.26.0, amd64+arm64;
-#                       mirrored digest-for-digest from Docker Hub
-#                       openapitools/openapi-generator-cli by
-#                       .github/workflows/mirror-images.yml)
-#   CLI jar (fallback): https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/7.26.0/openapi-generator-cli-7.26.0.jar
-#                       sha256=1760050094997b9cc790cc1350be095f15da8c08a996b184d3eadc4ccda5e35e
-#                       sha1  =b96b148fcf482808037f68fbad99cb4d7e65d40b (matches Maven Central)
-#   JDK toolchain     : verified with OpenJDK 21
+# Resolved pins (bump only via deliberate upgrade PR):
+#   Native (≥ 1.2.0):
+#     Generator : openapi-generator-cli 7.27.0
+#     Image     : ghcr.io/experiencequality/openapi-generator-cli
+#                 @sha256:949efd0d5cf3c093ef169887b2ebe0879ee2e8074b6476264232ce4fd8ef46d0
+#                 (mirrored by .github/workflows/mirror-images.yml; see pipeline/java/pins.txt)
+#     Jar sha256: db9c4b738727698748746144394cb7ee96512fe50166555baaeeca9311ee1dba
+#   Legacy (< 1.2.0):
+#     Generator : openapi-generator-cli 7.26.0
+#     Image     : ghcr.io/experiencequality/openapi-generator-cli
+#                 @sha256:a304ddf1e2e5f24f68fa3153568d6174cea4959d09aa8e3db6d526fd0782326d
+#     Jar sha256: 1760050094997b9cc790cc1350be095f15da8c08a996b184d3eadc4ccda5e35e
+#   JDK toolchain : verified with OpenJDK 21 (generated native client targets Java 17)
 #
-# Runner selection: the digest-pinned Docker image is preferred (most
-# reproducible). If no working Docker daemon is reachable within 10s, the
-# checksum-verified CLI jar under tools/ (gitignored) is used instead. No
-# Maven-installed plugin is required.
+# Runner selection: the digest-pinned Docker image is preferred. If no working
+# Docker daemon is reachable within 10s, the checksum-verified CLI jar under
+# tools/ (gitignored) is used instead.
 #
-# Output: openapi/<service>/<version>/java/ — a Maven-packageable client with
+# Output: openapi/<service>/<version>/java/ — Maven-packageable client with
 # groupId com.experiencequality, artifactId <service>-client, version <semver>
-# (the --version argument minus the 'v' prefix) and distributionManagement
-# pointing at GitHub Packages.
+# and distributionManagement pointing at GitHub Packages.
 #
 # Usage:
 #   gen-openapi-java.sh --service NAME --version vX.Y.Z [--spec PATH]
 #
 #   --service NAME   kebab-case service name (e.g. example)
 #   --version vX.Y.Z v-prefixed semver; must equal info.version + 'v' prefix
-#   --spec PATH      optional spec override (default openapi/<service>/openapi.yaml);
-#                    useful to preview output before a contract change lands.
+#   --spec PATH      optional spec override (default openapi/<service>/openapi.yaml)
 set -eu
 
 die() { echo "error: $*" >&2; exit 1; }
 usage() { sed -n '2,/^set -eu/p' "$0" | sed 's/^# \{0,1\}//; s/^#$//' | head -n -1; exit "${1:-2}"; }
 
-# --- pinned tool coordinates -------------------------------------------------
-OGEN_VERSION="7.26.0"
-OGEN_IMAGE="ghcr.io/experiencequality/openapi-generator-cli@sha256:a304ddf1e2e5f24f68fa3153568d6174cea4959d09aa8e3db6d526fd0782326d"
-OGEN_JAR_URL="https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/${OGEN_VERSION}/openapi-generator-cli-${OGEN_VERSION}.jar"
-OGEN_JAR_SHA256="1760050094997b9cc790cc1350be095f15da8c08a996b184d3eadc4ccda5e35e"
+# --- version gate (ADR 0003; matches HEY_API_MIN in gen-openapi-nodejs.sh) ---
+NATIVE_MIN="1.2.0"
+
+# --- legacy pins (ADR 0001 / frozen v1.0.0 + v1.1.0) --------------------------
+OGEN_VERSION_LEGACY="7.26.0"
+OGEN_IMAGE_LEGACY="ghcr.io/experiencequality/openapi-generator-cli@sha256:a304ddf1e2e5f24f68fa3153568d6174cea4959d09aa8e3db6d526fd0782326d"
+OGEN_JAR_SHA256_LEGACY="1760050094997b9cc790cc1350be095f15da8c08a996b184d3eadc4ccda5e35e"
+
+# --- native pins (ADR 0003 / ≥ 1.2.0; from pipeline/java/pins.txt / #24) ------
+OGEN_VERSION_NATIVE="7.27.0"
+OGEN_IMAGE_NATIVE="ghcr.io/experiencequality/openapi-generator-cli@sha256:949efd0d5cf3c093ef169887b2ebe0879ee2e8074b6476264232ce4fd8ef46d0"
+OGEN_JAR_SHA256_NATIVE="db9c4b738727698748746144394cb7ee96512fe50166555baaeeca9311ee1dba"
+
 GH_PACKAGES_URL="https://maven.pkg.github.com/ExperienceQuality/xq-luthor"
 
 # --- args --------------------------------------------------------------------
@@ -64,11 +70,32 @@ done
 
 [ -n "$SERVICE" ] || die "--service is required"
 [ -n "$VERSION" ] || die "--version is required"
+command -v node >/dev/null 2>&1 || die "node required for NATIVE_MIN semver compare"
 echo "$SERVICE" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$' \
   || die "service name '$SERVICE' is not lowercase kebab-case (docs/contracts-conventions.md)"
 echo "$VERSION" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$' \
   || die "version '$VERSION' is not v-prefixed semver vX.Y.Z"
 ARTIFACT_VERSION="${VERSION#v}"
+
+USE_NATIVE=$(node -e "
+const v = process.argv[1].split(/[.+]/).slice(0,3).map(Number);
+const t = process.argv[2].split('.').map(Number);
+const gte = v[0] > t[0] || (v[0] === t[0] && (v[1] > t[1] || (v[1] === t[1] && v[2] >= t[2])));
+process.exit(gte ? 0 : 1);
+" "$ARTIFACT_VERSION" "$NATIVE_MIN" && echo 1 || echo 0)
+
+if [ "$USE_NATIVE" = 1 ]; then
+  OGEN_VERSION="$OGEN_VERSION_NATIVE"
+  OGEN_IMAGE="$OGEN_IMAGE_NATIVE"
+  OGEN_JAR_SHA256="$OGEN_JAR_SHA256_NATIVE"
+  LIBRARY="native"
+else
+  OGEN_VERSION="$OGEN_VERSION_LEGACY"
+  OGEN_IMAGE="$OGEN_IMAGE_LEGACY"
+  OGEN_JAR_SHA256="$OGEN_JAR_SHA256_LEGACY"
+  LIBRARY="okhttp-gson"
+fi
+OGEN_JAR_URL="https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/${OGEN_VERSION}/openapi-generator-cli-${OGEN_VERSION}.jar"
 
 # --- paths -------------------------------------------------------------------
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -159,7 +186,7 @@ else
   GEN_INPUT="$SPEC_ABS"
   GEN_OUTPUT="$OUT_ABS"
 fi
-echo "generator: openapi-generator-cli $OGEN_VERSION via $MODE" >&2
+echo "generator: openapi-generator-cli $OGEN_VERSION via $MODE (library=$LIBRARY)" >&2
 
 ogen() {
   if [ "$MODE" = "docker" ]; then
@@ -173,12 +200,24 @@ ogen() {
   fi
 }
 
+# --- additional-properties ---------------------------------------------------
+# Shared packaging metadata for both libraries.
+COMMON_PROPS="hideGenerationTimestamp=true,dateLibrary=java8,artifactUrl=https://github.com/ExperienceQuality/xq-luthor,artifactDescription=Generated client for $SERVICE (contract $VERSION),developerOrganization=ExperienceQuality,developerOrganizationUrl=https://github.com/ExperienceQuality,scmUrl=https://github.com/ExperienceQuality/xq-luthor,scmConnection=scm:git:git://github.com/ExperienceQuality/xq-luthor.git,scmDeveloperConnection=scm:git:ssh://github.com/ExperienceQuality/xq-luthor.git,licenseName=Apache-2.0,licenseUrl=https://www.apache.org/licenses/LICENSE-2.0.txt"
+
+if [ "$USE_NATIVE" = 1 ]; then
+  # ADR 0003 native flags. library=native already emits maven.compiler
+  # source/target 17 — do not post-patch the pom to 21.
+  ADD_PROPS="${COMMON_PROPS},useJakartaEe=true,useJspecify=true,useJackson3=true,openApiNullable=true,useSingleRequestParameter=false,asyncNative=false"
+else
+  ADD_PROPS="$COMMON_PROPS"
+fi
+
 # --- generate ----------------------------------------------------------------
 mkdir -p "$OUT_ABS"
 ogen generate \
   -i "$GEN_INPUT" \
   -g java \
-  --library okhttp-gson \
+  --library "$LIBRARY" \
   -o "$GEN_OUTPUT" \
   --api-package "$PKG_BASE.api" \
   --model-package "$PKG_BASE.model" \
@@ -186,10 +225,10 @@ ogen generate \
   --group-id com.experiencequality \
   --artifact-id "$SERVICE-client" \
   --artifact-version "$ARTIFACT_VERSION" \
-  --additional-properties "hideGenerationTimestamp=true,dateLibrary=java8,artifactUrl=https://github.com/ExperienceQuality/xq-luthor,artifactDescription=Generated client for $SERVICE (contract $VERSION),developerOrganization=ExperienceQuality,developerOrganizationUrl=https://github.com/ExperienceQuality,scmUrl=https://github.com/ExperienceQuality/xq-luthor,scmConnection=scm:git:git://github.com/ExperienceQuality/xq-luthor.git,scmDeveloperConnection=scm:git:ssh://github.com/ExperienceQuality/xq-luthor.git,licenseName=Apache-2.0,licenseUrl=https://www.apache.org/licenses/LICENSE-2.0.txt"
+  --additional-properties "$ADD_PROPS"
 
 # --- minimal pom patch: distributionManagement -> GitHub Packages ------------
-# The okhttp-gson pom template has no distributionManagement option; inserting
+# The generator pom template has no distributionManagement option; inserting
 # this block is the sanctioned post-gen patch. Generated Java sources are never
 # edited.
 POM="$OUT_ABS/pom.xml"
@@ -211,4 +250,4 @@ if ! grep -q 'distributionManagement' "$POM"; then
   ' "$POM" > "$POM_TMP" && mv "$POM_TMP" "$POM"
 fi
 
-echo "generated: $OUT_REL" >&2
+echo "generated: $OUT_REL (library=$LIBRARY)" >&2
