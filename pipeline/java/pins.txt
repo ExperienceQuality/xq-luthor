@@ -1,0 +1,14 @@
+# Pinned openapi-generator-cli coordinates for the Java client pipeline.
+#
+# Recorded for the 7.27.0 mirror/upgrade path (issue #24). Script switch to
+# these pins is tracked separately (issue #30); do not bump gen-openapi-java.sh
+# from this file alone.
+#
+# Image digest is the multi-arch manifest digest for Docker Hub tag v7.27.0
+# (amd64+arm64), mirrored digest-for-digest to ghcr by
+# .github/workflows/mirror-images.yml.
+
+version=7.27.0
+image=ghcr.io/experiencequality/openapi-generator-cli@sha256:949efd0d5cf3c093ef169887b2ebe0879ee2e8074b6476264232ce4fd8ef46d0
+jar_url=https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/7.27.0/openapi-generator-cli-7.27.0.jar
+jar_sha256=db9c4b738727698748746144394cb7ee96512fe50166555baaeeca9311ee1dba
