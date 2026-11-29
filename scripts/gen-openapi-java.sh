@@ -208,12 +208,17 @@ if [ "$USE_NATIVE" = 1 ]; then
   # ADR 0003 native flags. library=native already emits maven.compiler
   # source/target 17 — do not post-patch the pom to 21.
   ADD_PROPS="${COMMON_PROPS},useJakartaEe=true,useJspecify=true,useJackson3=true,openApiNullable=true,useSingleRequestParameter=false,asyncNative=false"
+  # Maven-only tree: skip gradle/sbt/CI/Android scaffolding (GH #25).
+  # Legacy okhttp-gson path omits this so frozen <1.2.0 dirs stay unchanged.
+  IGNORE_LIST="git_push.sh,build.gradle,build.sbt,settings.gradle,gradle.properties,gradlew,gradlew.bat,gradle/wrapper/gradle-wrapper.jar,gradle/wrapper/gradle-wrapper.properties,src/main/AndroidManifest.xml,.travis.yml,.github/workflows/maven.yml"
 else
   ADD_PROPS="$COMMON_PROPS"
+  IGNORE_LIST=""
 fi
 
 # --- generate ----------------------------------------------------------------
 mkdir -p "$OUT_ABS"
+# shellcheck disable=SC2086
 ogen generate \
   -i "$GEN_INPUT" \
   -g java \
@@ -225,7 +230,8 @@ ogen generate \
   --group-id com.experiencequality \
   --artifact-id "$SERVICE-client" \
   --artifact-version "$ARTIFACT_VERSION" \
-  --additional-properties "$ADD_PROPS"
+  --additional-properties "$ADD_PROPS" \
+  ${IGNORE_LIST:+--openapi-generator-ignore-list "$IGNORE_LIST"}
 
 # --- minimal pom patch: distributionManagement -> GitHub Packages ------------
 # The generator pom template has no distributionManagement option; inserting

@@ -1,10 +1,6 @@
-.github/workflows/maven.yml
 .gitignore
-.travis.yml
 README.md
 api/openapi.yaml
-build.gradle
-build.sbt
 docs/ExerciseHistoryApi.md
 docs/ExercisePrescription.md
 docs/ExerciseRecord.md
@@ -26,15 +22,7 @@ docs/SessionsApi.md
 docs/Snapshot.md
 docs/SnapshotEntry.md
 docs/SnapshotsApi.md
-git_push.sh
-gradle.properties
-gradle/wrapper/gradle-wrapper.jar
-gradle/wrapper/gradle-wrapper.properties
-gradlew
-gradlew.bat
 pom.xml
-settings.gradle
-src/main/AndroidManifest.xml
 src/main/java/com/experiencequality/routineservice/api/ExerciseHistoryApi.java
 src/main/java/com/experiencequality/routineservice/api/HealthApi.java
 src/main/java/com/experiencequality/routineservice/api/RoutinesApi.java
