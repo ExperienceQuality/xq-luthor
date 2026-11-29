@@ -14,31 +14,31 @@
 package com.experiencequality.routineservice.model;
 
 import com.experiencequality.routineservice.model.ExerciseRecordSetsInner;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
  * Model tests for ExerciseRecord
  */
-public class ExerciseRecordTest {
+class ExerciseRecordTest {
     private final ExerciseRecord model = new ExerciseRecord();
 
     /**
      * Model tests for ExerciseRecord
      */
     @Test
-    public void testExerciseRecord() {
+    void testExerciseRecord() {
         // TODO: test ExerciseRecord
     }
 
@@ -46,7 +46,7 @@ public class ExerciseRecordTest {
      * Test the property 'id'
      */
     @Test
-    public void idTest() {
+    void idTest() {
         // TODO: test id
     }
 
@@ -54,7 +54,7 @@ public class ExerciseRecordTest {
      * Test the property 'exerciseName'
      */
     @Test
-    public void exerciseNameTest() {
+    void exerciseNameTest() {
         // TODO: test exerciseName
     }
 
@@ -62,7 +62,7 @@ public class ExerciseRecordTest {
      * Test the property 'loggedAt'
      */
     @Test
-    public void loggedAtTest() {
+    void loggedAtTest() {
         // TODO: test loggedAt
     }
 
@@ -70,7 +70,7 @@ public class ExerciseRecordTest {
      * Test the property 'sets'
      */
     @Test
-    public void setsTest() {
+    void setsTest() {
         // TODO: test sets
     }
 
@@ -78,7 +78,7 @@ public class ExerciseRecordTest {
      * Test the property 'highestSetVolumeKg'
      */
     @Test
-    public void highestSetVolumeKgTest() {
+    void highestSetVolumeKgTest() {
         // TODO: test highestSetVolumeKg
     }
 

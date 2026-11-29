@@ -13,28 +13,28 @@
 
 package com.experiencequality.exerciseservice.model;
 
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.math.BigDecimal;
 import java.util.Arrays;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
  * Model tests for ExerciseSet
  */
-public class ExerciseSetTest {
+class ExerciseSetTest {
     private final ExerciseSet model = new ExerciseSet();
 
     /**
      * Model tests for ExerciseSet
      */
     @Test
-    public void testExerciseSet() {
+    void testExerciseSet() {
         // TODO: test ExerciseSet
     }
 
@@ -42,7 +42,7 @@ public class ExerciseSetTest {
      * Test the property 'id'
      */
     @Test
-    public void idTest() {
+    void idTest() {
         // TODO: test id
     }
 
@@ -50,7 +50,7 @@ public class ExerciseSetTest {
      * Test the property 'setNumber'
      */
     @Test
-    public void setNumberTest() {
+    void setNumberTest() {
         // TODO: test setNumber
     }
 
@@ -58,7 +58,7 @@ public class ExerciseSetTest {
      * Test the property 'weightKg'
      */
     @Test
-    public void weightKgTest() {
+    void weightKgTest() {
         // TODO: test weightKg
     }
 
@@ -66,7 +66,7 @@ public class ExerciseSetTest {
      * Test the property 'reps'
      */
     @Test
-    public void repsTest() {
+    void repsTest() {
         // TODO: test reps
     }
 
@@ -74,7 +74,7 @@ public class ExerciseSetTest {
      * Test the property 'volumeKg'
      */
     @Test
-    public void volumeKgTest() {
+    void volumeKgTest() {
         // TODO: test volumeKg
     }
 

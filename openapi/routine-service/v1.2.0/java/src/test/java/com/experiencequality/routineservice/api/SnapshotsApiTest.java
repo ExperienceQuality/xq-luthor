@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
 
 /**
  * API tests for SnapshotsApi
@@ -33,37 +35,59 @@ public class SnapshotsApiTest {
 
     private final SnapshotsApi api = new SnapshotsApi();
 
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void captureSnapshotTest() throws ApiException {
         String ifMatch = null;
         String idempotencyKey = null;
         UUID routineId = null;
-        Snapshot response = api.captureSnapshot(ifMatch, idempotencyKey, routineId);
+        Snapshot response = 
+        api.captureSnapshot(ifMatch, idempotencyKey, routineId);
+        
         // TODO: test validations
     }
-
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void getSnapshotTest() throws ApiException {
         UUID routineId = null;
         UUID snapshotId = null;
-        Snapshot response = api.getSnapshot(routineId, snapshotId);
+        Snapshot response = 
+        api.getSnapshot(routineId, snapshotId);
+        
         // TODO: test validations
     }
-
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void listSnapshotsTest() throws ApiException {
         UUID routineId = null;
-        List<Snapshot> response = api.listSnapshots(routineId);
+        List<Snapshot> response = 
+        api.listSnapshots(routineId);
+        
         // TODO: test validations
     }
-
+    
 }

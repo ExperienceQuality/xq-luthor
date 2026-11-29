@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
 
 /**
  * API tests for HealthApi
@@ -30,22 +32,37 @@ public class HealthApiTest {
 
     private final HealthApi api = new HealthApi();
 
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void livenessTest() throws ApiException {
+        
         api.liveness();
+        
         // TODO: test validations
     }
-
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void readinessTest() throws ApiException {
+        
         api.readiness();
+        
         // TODO: test validations
     }
-
+    
 }

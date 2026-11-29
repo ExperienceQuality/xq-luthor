@@ -10,634 +10,664 @@
  * Do not edit the class manually.
  */
 
-
 package com.experiencequality.exerciseservice.api;
 
-import com.experiencequality.exerciseservice.invoker.ApiCallback;
 import com.experiencequality.exerciseservice.invoker.ApiClient;
 import com.experiencequality.exerciseservice.invoker.ApiException;
 import com.experiencequality.exerciseservice.invoker.ApiResponse;
 import com.experiencequality.exerciseservice.invoker.Configuration;
 import com.experiencequality.exerciseservice.invoker.Pair;
-import com.experiencequality.exerciseservice.invoker.ProgressRequestBody;
-import com.experiencequality.exerciseservice.invoker.ProgressResponseBody;
-
-import com.google.gson.reflect.TypeToken;
-
-import java.io.IOException;
-
 
 import com.experiencequality.exerciseservice.model.CreateExerciseLogRequest;
 import com.experiencequality.exerciseservice.model.ExerciseLog;
 import com.experiencequality.exerciseservice.model.ExerciseLogPage;
 import com.experiencequality.exerciseservice.model.ExerciseSummary;
+import org.jspecify.annotations.Nullable;
 import com.experiencequality.exerciseservice.model.Problem;
 
-import java.lang.reflect.Type;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.InputStream;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.http.HttpRequest;
+import java.nio.channels.Channels;
+import java.nio.channels.Pipe;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.StringJoiner;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
 
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class DefaultApi {
-    private ApiClient localVarApiClient;
-    private int localHostIndex;
-    private String localCustomBaseUrl;
-
-    public DefaultApi() {
-        this(Configuration.getDefaultApiClient());
-    }
-
-    public DefaultApi(ApiClient apiClient) {
-        this.localVarApiClient = apiClient;
-    }
-
-    public ApiClient getApiClient() {
-        return localVarApiClient;
-    }
-
-    public void setApiClient(ApiClient apiClient) {
-        this.localVarApiClient = apiClient;
-    }
-
-    public int getHostIndex() {
-        return localHostIndex;
-    }
-
-    public void setHostIndex(int hostIndex) {
-        this.localHostIndex = hostIndex;
-    }
-
-    public String getCustomBaseUrl() {
-        return localCustomBaseUrl;
-    }
-
-    public void setCustomBaseUrl(String customBaseUrl) {
-        this.localCustomBaseUrl = customBaseUrl;
-    }
-
+  /**
+   * Utility class for extending HttpRequest.Builder functionality.
+   */
+  private static class HttpRequestBuilderExtensions {
     /**
-     * Build call for createExerciseLog
-     * @param createExerciseLogRequest  (required)
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td> Exercise log created. </td><td>  * Location -  <br>  </td></tr>
-        <tr><td> 400 </td><td> Invalid request. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 409 </td><td> Request conflicts with persisted data. </td><td>  -  </td></tr>
-     </table>
+     * Adds additional headers to the provided HttpRequest.Builder. Useful for adding method/endpoint specific headers.
+     *
+     * @param builder the HttpRequest.Builder to which headers will be added
+     * @param headers a map of header names and values to add; may be null
+     * @return the same HttpRequest.Builder instance with the additional headers set
      */
-    public okhttp3.Call createExerciseLogCall(@javax.annotation.Nonnull CreateExerciseLogRequest createExerciseLogRequest, final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
+    static HttpRequest.Builder withAdditionalHeaders(HttpRequest.Builder builder, Map<String, String> headers) {
+        if (headers != null) {
+            for (Map.Entry<String, String> entry : headers.entrySet()) {
+                builder.header(entry.getKey(), entry.getValue());
+            }
+        }
+        return builder;
+    }
+  }
+  private final HttpClient memberVarHttpClient;
+  private final ObjectMapper memberVarObjectMapper;
+  private final String memberVarBaseUri;
+  private final Consumer<HttpRequest.Builder> memberVarInterceptor;
+  private final Duration memberVarReadTimeout;
+  private final Consumer<HttpResponse<InputStream>> memberVarResponseInterceptor;
+  private final Consumer<HttpResponse<InputStream>> memberVarAsyncResponseInterceptor;
 
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
+  public DefaultApi() {
+    this(Configuration.getDefaultApiClient());
+  }
+
+  public DefaultApi(ApiClient apiClient) {
+    memberVarHttpClient = apiClient.getHttpClient();
+    memberVarObjectMapper = apiClient.getObjectMapper();
+    memberVarBaseUri = apiClient.getBaseUri();
+    memberVarInterceptor = apiClient.getRequestInterceptor();
+    memberVarReadTimeout = apiClient.getReadTimeout();
+    memberVarResponseInterceptor = apiClient.getResponseInterceptor();
+    memberVarAsyncResponseInterceptor = apiClient.getAsyncResponseInterceptor();
+  }
+
+
+  protected ApiException getApiException(String operationId, HttpResponse<InputStream> response) throws IOException {
+    InputStream responseBody = ApiClient.getResponseBody(response);
+    String body = null;
+    try {
+      body = responseBody == null ? null : new String(responseBody.readAllBytes());
+    } finally {
+      if (responseBody != null) {
+        responseBody.close();
+      }
+    }
+    String message = formatExceptionMessage(operationId, response.statusCode(), body);
+    return new ApiException(response.statusCode(), message, response.headers(), body);
+  }
+
+  private String formatExceptionMessage(String operationId, int statusCode, String body) {
+    if (body == null || body.isEmpty()) {
+      body = "[no body]";
+    }
+    return operationId + " call failed with: " + statusCode + " - " + body;
+  }
+
+  /**
+   * Download file from the given response.
+   *
+   * @param response Response
+   * @return File
+   * @throws ApiException If fail to read file content from response and write to disk
+   */
+  public File downloadFileFromResponse(HttpResponse<InputStream> response, InputStream responseBody) throws ApiException {
+    if (responseBody == null) {
+      throw new ApiException(new IOException("Response body is empty"));
+    }
+    try {
+      File file = prepareDownloadFile(response);
+      java.nio.file.Files.copy(responseBody, file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+      return file;
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+  }
+
+  /**
+   * <p>Prepare the file for download from the response.</p>
+   *
+   * @param response a {@link java.net.http.HttpResponse} object.
+   * @return a {@link java.io.File} object.
+   * @throws java.io.IOException if any.
+   */
+  private File prepareDownloadFile(HttpResponse<InputStream> response) throws IOException {
+    String filename = null;
+    java.util.Optional<String> contentDisposition = response.headers().firstValue("Content-Disposition");
+    if (contentDisposition.isPresent() && !"".equals(contentDisposition.get())) {
+      // Get filename from the Content-Disposition header.
+      java.util.regex.Pattern pattern = java.util.regex.Pattern.compile("filename=['\"]?([^'\"\\s]+)['\"]?");
+      java.util.regex.Matcher matcher = pattern.matcher(contentDisposition.get());
+      if (matcher.find())
+        filename = matcher.group(1);
+    }
+    File file = null;
+    if (filename != null) {
+      java.nio.file.Path tempDir = java.nio.file.Files.createTempDirectory("swagger-gen-native");
+      java.nio.file.Path filePath = java.nio.file.Files.createFile(tempDir.resolve(filename));
+      file = filePath.toFile();
+      tempDir.toFile().deleteOnExit();   // best effort cleanup
+      file.deleteOnExit(); // best effort cleanup
+    } else {
+      file = java.nio.file.Files.createTempFile("download-", "").toFile();
+      file.deleteOnExit(); // best effort cleanup
+    }
+    return file;
+  }
+
+  /**
+   * Create an exercise log for the authenticated user.
+   * 
+   * @param createExerciseLogRequest  (required)
+   * @return ExerciseLog
+   * @throws ApiException if fails to make API call
+   */
+  public ExerciseLog createExerciseLog(CreateExerciseLogRequest createExerciseLogRequest) throws ApiException {
+    return createExerciseLog(createExerciseLogRequest, null);
+  }
+
+  /**
+   * Create an exercise log for the authenticated user.
+   * 
+   * @param createExerciseLogRequest  (required)
+   * @param headers Optional headers to include in the request
+   * @return ExerciseLog
+   * @throws ApiException if fails to make API call
+   */
+  public ExerciseLog createExerciseLog(CreateExerciseLogRequest createExerciseLogRequest, Map<String, String> headers) throws ApiException {
+    ApiResponse<ExerciseLog> localVarResponse = createExerciseLogWithHttpInfo(createExerciseLogRequest, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Create an exercise log for the authenticated user.
+   * 
+   * @param createExerciseLogRequest  (required)
+   * @return ApiResponse&lt;ExerciseLog&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ExerciseLog> createExerciseLogWithHttpInfo(CreateExerciseLogRequest createExerciseLogRequest) throws ApiException {
+    return createExerciseLogWithHttpInfo(createExerciseLogRequest, null);
+  }
+
+  /**
+   * Create an exercise log for the authenticated user.
+   * 
+   * @param createExerciseLogRequest  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;ExerciseLog&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ExerciseLog> createExerciseLogWithHttpInfo(CreateExerciseLogRequest createExerciseLogRequest, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createExerciseLogRequestBuilder(createExerciseLogRequest, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createExerciseLog", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<ExerciseLog>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
         }
 
-        Object localVarPostBody = createExerciseLogRequest;
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        ExerciseLog responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ExerciseLog>() {});
+        
 
-        // create path and map variables
-        String localVarPath = "/api/v1/exercise-logs";
+        return new ApiResponse<ExerciseLog>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException | JacksonException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
 
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+  private HttpRequest.Builder createExerciseLogRequestBuilder(CreateExerciseLogRequest createExerciseLogRequest, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'createExerciseLogRequest' is set
+    if (createExerciseLogRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'createExerciseLogRequest' when calling createExerciseLog");
+    }
 
-        final String[] localVarAccepts = {
-            "application/json",
-            "application/problem+json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/exercise-logs";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createExerciseLogRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (JacksonException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get one exercise log owned by the authenticated user.
+   * 
+   * @param exerciseLogId  (required)
+   * @return ExerciseLog
+   * @throws ApiException if fails to make API call
+   */
+  public ExerciseLog getExerciseLog(Long exerciseLogId) throws ApiException {
+    return getExerciseLog(exerciseLogId, null);
+  }
+
+  /**
+   * Get one exercise log owned by the authenticated user.
+   * 
+   * @param exerciseLogId  (required)
+   * @param headers Optional headers to include in the request
+   * @return ExerciseLog
+   * @throws ApiException if fails to make API call
+   */
+  public ExerciseLog getExerciseLog(Long exerciseLogId, Map<String, String> headers) throws ApiException {
+    ApiResponse<ExerciseLog> localVarResponse = getExerciseLogWithHttpInfo(exerciseLogId, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get one exercise log owned by the authenticated user.
+   * 
+   * @param exerciseLogId  (required)
+   * @return ApiResponse&lt;ExerciseLog&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ExerciseLog> getExerciseLogWithHttpInfo(Long exerciseLogId) throws ApiException {
+    return getExerciseLogWithHttpInfo(exerciseLogId, null);
+  }
+
+  /**
+   * Get one exercise log owned by the authenticated user.
+   * 
+   * @param exerciseLogId  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;ExerciseLog&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ExerciseLog> getExerciseLogWithHttpInfo(Long exerciseLogId, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getExerciseLogRequestBuilder(exerciseLogId, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getExerciseLog", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<ExerciseLog>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
         }
 
-        final String[] localVarContentTypes = {
-            "application/json"
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        ExerciseLog responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ExerciseLog>() {});
+        
+
+        return new ApiResponse<ExerciseLog>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException | JacksonException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getExerciseLogRequestBuilder(Long exerciseLogId, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'exerciseLogId' is set
+    if (exerciseLogId == null) {
+      throw new ApiException(400, "Missing the required parameter 'exerciseLogId' when calling getExerciseLog");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/exercise-logs/{exerciseLogId}"
+        .replace("{exerciseLogId}", ApiClient.urlEncode(exerciseLogId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * List distinct exercise names used by the authenticated user.
+   * 
+   * @return List&lt;ExerciseSummary&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<ExerciseSummary> listDistinctExercises() throws ApiException {
+    return listDistinctExercises(null);
+  }
+
+  /**
+   * List distinct exercise names used by the authenticated user.
+   * 
+   * @param headers Optional headers to include in the request
+   * @return List&lt;ExerciseSummary&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<ExerciseSummary> listDistinctExercises(Map<String, String> headers) throws ApiException {
+    ApiResponse<List<ExerciseSummary>> localVarResponse = listDistinctExercisesWithHttpInfo(headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * List distinct exercise names used by the authenticated user.
+   * 
+   * @return ApiResponse&lt;List&lt;ExerciseSummary&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<ExerciseSummary>> listDistinctExercisesWithHttpInfo() throws ApiException {
+    return listDistinctExercisesWithHttpInfo(null);
+  }
+
+  /**
+   * List distinct exercise names used by the authenticated user.
+   * 
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;List&lt;ExerciseSummary&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<ExerciseSummary>> listDistinctExercisesWithHttpInfo(Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listDistinctExercisesRequestBuilder(headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listDistinctExercises", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<List<ExerciseSummary>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
         }
 
-        String[] localVarAuthNames = new String[] { "bearerAuth" };
-        return localVarApiClient.buildCall(basePath, localVarPath, "POST", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
-    }
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        List<ExerciseSummary> responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ExerciseSummary>>() {});
+        
 
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call createExerciseLogValidateBeforeCall(@javax.annotation.Nonnull CreateExerciseLogRequest createExerciseLogRequest, final ApiCallback _callback) throws ApiException {
-        // verify the required parameter 'createExerciseLogRequest' is set
-        if (createExerciseLogRequest == null) {
-            throw new ApiException("Missing the required parameter 'createExerciseLogRequest' when calling createExerciseLog(Async)");
+        return new ApiResponse<List<ExerciseSummary>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException | JacksonException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listDistinctExercisesRequestBuilder(Map<String, String> headers) throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/exercise-logs/exercises";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * List the authenticated user&#39;s exercise logs.
+   * 
+   * @param exerciseName Case-insensitive exact exercise-name filter. (optional)
+   * @param exerciseNames Repeated query parameter; matches any supplied name case-insensitively. (optional)
+   * @param sort  (optional, default to loggedAt)
+   * @param limit  (optional, default to 20)
+   * @param cursor  (optional)
+   * @return ExerciseLogPage
+   * @throws ApiException if fails to make API call
+   */
+  public ExerciseLogPage listExerciseLogs(@Nullable String exerciseName, @Nullable List<String> exerciseNames, @Nullable String sort, @Nullable Integer limit, @Nullable String cursor) throws ApiException {
+    return listExerciseLogs(exerciseName, exerciseNames, sort, limit, cursor, null);
+  }
+
+  /**
+   * List the authenticated user&#39;s exercise logs.
+   * 
+   * @param exerciseName Case-insensitive exact exercise-name filter. (optional)
+   * @param exerciseNames Repeated query parameter; matches any supplied name case-insensitively. (optional)
+   * @param sort  (optional, default to loggedAt)
+   * @param limit  (optional, default to 20)
+   * @param cursor  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ExerciseLogPage
+   * @throws ApiException if fails to make API call
+   */
+  public ExerciseLogPage listExerciseLogs(@Nullable String exerciseName, @Nullable List<String> exerciseNames, @Nullable String sort, @Nullable Integer limit, @Nullable String cursor, Map<String, String> headers) throws ApiException {
+    ApiResponse<ExerciseLogPage> localVarResponse = listExerciseLogsWithHttpInfo(exerciseName, exerciseNames, sort, limit, cursor, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * List the authenticated user&#39;s exercise logs.
+   * 
+   * @param exerciseName Case-insensitive exact exercise-name filter. (optional)
+   * @param exerciseNames Repeated query parameter; matches any supplied name case-insensitively. (optional)
+   * @param sort  (optional, default to loggedAt)
+   * @param limit  (optional, default to 20)
+   * @param cursor  (optional)
+   * @return ApiResponse&lt;ExerciseLogPage&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ExerciseLogPage> listExerciseLogsWithHttpInfo(@Nullable String exerciseName, @Nullable List<String> exerciseNames, @Nullable String sort, @Nullable Integer limit, @Nullable String cursor) throws ApiException {
+    return listExerciseLogsWithHttpInfo(exerciseName, exerciseNames, sort, limit, cursor, null);
+  }
+
+  /**
+   * List the authenticated user&#39;s exercise logs.
+   * 
+   * @param exerciseName Case-insensitive exact exercise-name filter. (optional)
+   * @param exerciseNames Repeated query parameter; matches any supplied name case-insensitively. (optional)
+   * @param sort  (optional, default to loggedAt)
+   * @param limit  (optional, default to 20)
+   * @param cursor  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;ExerciseLogPage&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ExerciseLogPage> listExerciseLogsWithHttpInfo(@Nullable String exerciseName, @Nullable List<String> exerciseNames, @Nullable String sort, @Nullable Integer limit, @Nullable String cursor, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listExerciseLogsRequestBuilder(exerciseName, exerciseNames, sort, limit, cursor, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listExerciseLogs", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<ExerciseLogPage>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
         }
 
-        return createExerciseLogCall(createExerciseLogRequest, _callback);
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        ExerciseLogPage responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ExerciseLogPage>() {});
+        
 
-    }
-
-    /**
-     * Create an exercise log for the authenticated user.
-     * 
-     * @param createExerciseLogRequest  (required)
-     * @return ExerciseLog
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td> Exercise log created. </td><td>  * Location -  <br>  </td></tr>
-        <tr><td> 400 </td><td> Invalid request. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 409 </td><td> Request conflicts with persisted data. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ExerciseLog createExerciseLog(@javax.annotation.Nonnull CreateExerciseLogRequest createExerciseLogRequest) throws ApiException {
-        ApiResponse<ExerciseLog> localVarResp = createExerciseLogWithHttpInfo(createExerciseLogRequest);
-        return localVarResp.getData();
-    }
-
-    /**
-     * Create an exercise log for the authenticated user.
-     * 
-     * @param createExerciseLogRequest  (required)
-     * @return ApiResponse&lt;ExerciseLog&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td> Exercise log created. </td><td>  * Location -  <br>  </td></tr>
-        <tr><td> 400 </td><td> Invalid request. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 409 </td><td> Request conflicts with persisted data. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<ExerciseLog> createExerciseLogWithHttpInfo(@javax.annotation.Nonnull CreateExerciseLogRequest createExerciseLogRequest) throws ApiException {
-        okhttp3.Call localVarCall = createExerciseLogValidateBeforeCall(createExerciseLogRequest, null);
-        Type localVarReturnType = new TypeToken<ExerciseLog>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
-    }
-
-    /**
-     * Create an exercise log for the authenticated user. (asynchronously)
-     * 
-     * @param createExerciseLogRequest  (required)
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td> Exercise log created. </td><td>  * Location -  <br>  </td></tr>
-        <tr><td> 400 </td><td> Invalid request. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 409 </td><td> Request conflicts with persisted data. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call createExerciseLogAsync(@javax.annotation.Nonnull CreateExerciseLogRequest createExerciseLogRequest, final ApiCallback<ExerciseLog> _callback) throws ApiException {
-
-        okhttp3.Call localVarCall = createExerciseLogValidateBeforeCall(createExerciseLogRequest, _callback);
-        Type localVarReturnType = new TypeToken<ExerciseLog>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
-        return localVarCall;
-    }
-    /**
-     * Build call for getExerciseLog
-     * @param exerciseLogId  (required)
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Exercise log. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Exercise log does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call getExerciseLogCall(@javax.annotation.Nonnull Long exerciseLogId, final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
-
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
+        return new ApiResponse<ExerciseLogPage>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
         }
+      }
+    } catch (IOException | JacksonException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
 
-        Object localVarPostBody = null;
+  private HttpRequest.Builder listExerciseLogsRequestBuilder(@Nullable String exerciseName, @Nullable List<String> exerciseNames, @Nullable String sort, @Nullable Integer limit, @Nullable String cursor, Map<String, String> headers) throws ApiException {
 
-        // create path and map variables
-        String localVarPath = "/api/v1/exercise-logs/{exerciseLogId}"
-            .replace("{" + "exerciseLogId" + "}", localVarApiClient.escapeString(exerciseLogId.toString()));
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+    String localVarPath = "/api/v1/exercise-logs";
 
-        final String[] localVarAccepts = {
-            "application/json",
-            "application/problem+json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
-        }
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "exerciseName";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("exerciseName", exerciseName));
+    localVarQueryParameterBaseName = "exerciseNames";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("multi", "exerciseNames", exerciseNames));
+    localVarQueryParameterBaseName = "sort";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("sort", sort));
+    localVarQueryParameterBaseName = "limit";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+    localVarQueryParameterBaseName = "cursor";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
 
-        final String[] localVarContentTypes = {
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
-        }
-
-        String[] localVarAuthNames = new String[] { "bearerAuth" };
-        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
     }
 
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call getExerciseLogValidateBeforeCall(@javax.annotation.Nonnull Long exerciseLogId, final ApiCallback _callback) throws ApiException {
-        // verify the required parameter 'exerciseLogId' is set
-        if (exerciseLogId == null) {
-            throw new ApiException("Missing the required parameter 'exerciseLogId' when calling getExerciseLog(Async)");
-        }
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
 
-        return getExerciseLogCall(exerciseLogId, _callback);
-
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
-
-    /**
-     * Get one exercise log owned by the authenticated user.
-     * 
-     * @param exerciseLogId  (required)
-     * @return ExerciseLog
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Exercise log. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Exercise log does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ExerciseLog getExerciseLog(@javax.annotation.Nonnull Long exerciseLogId) throws ApiException {
-        ApiResponse<ExerciseLog> localVarResp = getExerciseLogWithHttpInfo(exerciseLogId);
-        return localVarResp.getData();
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
     }
+    return localVarRequestBuilder;
+  }
 
-    /**
-     * Get one exercise log owned by the authenticated user.
-     * 
-     * @param exerciseLogId  (required)
-     * @return ApiResponse&lt;ExerciseLog&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Exercise log. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Exercise log does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<ExerciseLog> getExerciseLogWithHttpInfo(@javax.annotation.Nonnull Long exerciseLogId) throws ApiException {
-        okhttp3.Call localVarCall = getExerciseLogValidateBeforeCall(exerciseLogId, null);
-        Type localVarReturnType = new TypeToken<ExerciseLog>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
-    }
-
-    /**
-     * Get one exercise log owned by the authenticated user. (asynchronously)
-     * 
-     * @param exerciseLogId  (required)
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Exercise log. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Exercise log does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call getExerciseLogAsync(@javax.annotation.Nonnull Long exerciseLogId, final ApiCallback<ExerciseLog> _callback) throws ApiException {
-
-        okhttp3.Call localVarCall = getExerciseLogValidateBeforeCall(exerciseLogId, _callback);
-        Type localVarReturnType = new TypeToken<ExerciseLog>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
-        return localVarCall;
-    }
-    /**
-     * Build call for listDistinctExercises
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Exercise usage summaries. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call listDistinctExercisesCall(final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
-
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
-        }
-
-        Object localVarPostBody = null;
-
-        // create path and map variables
-        String localVarPath = "/api/v1/exercise-logs/exercises";
-
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
-
-        final String[] localVarAccepts = {
-            "application/json",
-            "application/problem+json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
-        }
-
-        final String[] localVarContentTypes = {
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
-        }
-
-        String[] localVarAuthNames = new String[] { "bearerAuth" };
-        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
-    }
-
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call listDistinctExercisesValidateBeforeCall(final ApiCallback _callback) throws ApiException {
-        return listDistinctExercisesCall(_callback);
-
-    }
-
-    /**
-     * List distinct exercise names used by the authenticated user.
-     * 
-     * @return List&lt;ExerciseSummary&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Exercise usage summaries. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public List<ExerciseSummary> listDistinctExercises() throws ApiException {
-        ApiResponse<List<ExerciseSummary>> localVarResp = listDistinctExercisesWithHttpInfo();
-        return localVarResp.getData();
-    }
-
-    /**
-     * List distinct exercise names used by the authenticated user.
-     * 
-     * @return ApiResponse&lt;List&lt;ExerciseSummary&gt;&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Exercise usage summaries. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<List<ExerciseSummary>> listDistinctExercisesWithHttpInfo() throws ApiException {
-        okhttp3.Call localVarCall = listDistinctExercisesValidateBeforeCall(null);
-        Type localVarReturnType = new TypeToken<List<ExerciseSummary>>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
-    }
-
-    /**
-     * List distinct exercise names used by the authenticated user. (asynchronously)
-     * 
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Exercise usage summaries. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call listDistinctExercisesAsync(final ApiCallback<List<ExerciseSummary>> _callback) throws ApiException {
-
-        okhttp3.Call localVarCall = listDistinctExercisesValidateBeforeCall(_callback);
-        Type localVarReturnType = new TypeToken<List<ExerciseSummary>>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
-        return localVarCall;
-    }
-    /**
-     * Build call for listExerciseLogs
-     * @param exerciseName Case-insensitive exact exercise-name filter. (optional)
-     * @param exerciseNames Repeated query parameter; matches any supplied name case-insensitively. (optional)
-     * @param sort  (optional, default to loggedAt)
-     * @param limit  (optional, default to 20)
-     * @param cursor  (optional)
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Page of exercise logs. </td><td>  -  </td></tr>
-        <tr><td> 400 </td><td> Invalid request. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call listExerciseLogsCall(@javax.annotation.Nullable String exerciseName, @javax.annotation.Nullable List<String> exerciseNames, @javax.annotation.Nullable String sort, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
-
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
-        }
-
-        Object localVarPostBody = null;
-
-        // create path and map variables
-        String localVarPath = "/api/v1/exercise-logs";
-
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
-
-        if (exerciseName != null) {
-            localVarQueryParams.addAll(localVarApiClient.parameterToPair("exerciseName", exerciseName));
-        }
-
-        if (exerciseNames != null) {
-            localVarCollectionQueryParams.addAll(localVarApiClient.parameterToPairs("multi", "exerciseNames", exerciseNames));
-        }
-
-        if (sort != null) {
-            localVarQueryParams.addAll(localVarApiClient.parameterToPair("sort", sort));
-        }
-
-        if (limit != null) {
-            localVarQueryParams.addAll(localVarApiClient.parameterToPair("limit", limit));
-        }
-
-        if (cursor != null) {
-            localVarQueryParams.addAll(localVarApiClient.parameterToPair("cursor", cursor));
-        }
-
-        final String[] localVarAccepts = {
-            "application/json",
-            "application/problem+json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
-        }
-
-        final String[] localVarContentTypes = {
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
-        }
-
-        String[] localVarAuthNames = new String[] { "bearerAuth" };
-        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
-    }
-
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call listExerciseLogsValidateBeforeCall(@javax.annotation.Nullable String exerciseName, @javax.annotation.Nullable List<String> exerciseNames, @javax.annotation.Nullable String sort, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, final ApiCallback _callback) throws ApiException {
-        return listExerciseLogsCall(exerciseName, exerciseNames, sort, limit, cursor, _callback);
-
-    }
-
-    /**
-     * List the authenticated user&#39;s exercise logs.
-     * 
-     * @param exerciseName Case-insensitive exact exercise-name filter. (optional)
-     * @param exerciseNames Repeated query parameter; matches any supplied name case-insensitively. (optional)
-     * @param sort  (optional, default to loggedAt)
-     * @param limit  (optional, default to 20)
-     * @param cursor  (optional)
-     * @return ExerciseLogPage
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Page of exercise logs. </td><td>  -  </td></tr>
-        <tr><td> 400 </td><td> Invalid request. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ExerciseLogPage listExerciseLogs(@javax.annotation.Nullable String exerciseName, @javax.annotation.Nullable List<String> exerciseNames, @javax.annotation.Nullable String sort, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-        ApiResponse<ExerciseLogPage> localVarResp = listExerciseLogsWithHttpInfo(exerciseName, exerciseNames, sort, limit, cursor);
-        return localVarResp.getData();
-    }
-
-    /**
-     * List the authenticated user&#39;s exercise logs.
-     * 
-     * @param exerciseName Case-insensitive exact exercise-name filter. (optional)
-     * @param exerciseNames Repeated query parameter; matches any supplied name case-insensitively. (optional)
-     * @param sort  (optional, default to loggedAt)
-     * @param limit  (optional, default to 20)
-     * @param cursor  (optional)
-     * @return ApiResponse&lt;ExerciseLogPage&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Page of exercise logs. </td><td>  -  </td></tr>
-        <tr><td> 400 </td><td> Invalid request. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<ExerciseLogPage> listExerciseLogsWithHttpInfo(@javax.annotation.Nullable String exerciseName, @javax.annotation.Nullable List<String> exerciseNames, @javax.annotation.Nullable String sort, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-        okhttp3.Call localVarCall = listExerciseLogsValidateBeforeCall(exerciseName, exerciseNames, sort, limit, cursor, null);
-        Type localVarReturnType = new TypeToken<ExerciseLogPage>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
-    }
-
-    /**
-     * List the authenticated user&#39;s exercise logs. (asynchronously)
-     * 
-     * @param exerciseName Case-insensitive exact exercise-name filter. (optional)
-     * @param exerciseNames Repeated query parameter; matches any supplied name case-insensitively. (optional)
-     * @param sort  (optional, default to loggedAt)
-     * @param limit  (optional, default to 20)
-     * @param cursor  (optional)
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Page of exercise logs. </td><td>  -  </td></tr>
-        <tr><td> 400 </td><td> Invalid request. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call listExerciseLogsAsync(@javax.annotation.Nullable String exerciseName, @javax.annotation.Nullable List<String> exerciseNames, @javax.annotation.Nullable String sort, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, final ApiCallback<ExerciseLogPage> _callback) throws ApiException {
-
-        okhttp3.Call localVarCall = listExerciseLogsValidateBeforeCall(exerciseName, exerciseNames, sort, limit, cursor, _callback);
-        Type localVarReturnType = new TypeToken<ExerciseLogPage>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
-        return localVarCall;
-    }
 }

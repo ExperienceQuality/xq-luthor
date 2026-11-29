@@ -14,30 +14,30 @@
 package com.experiencequality.routineservice.model;
 
 import com.experiencequality.routineservice.model.ExercisePrescription;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
  * Model tests for Session
  */
-public class SessionTest {
+class SessionTest {
     private final Session model = new Session();
 
     /**
      * Model tests for Session
      */
     @Test
-    public void testSession() {
+    void testSession() {
         // TODO: test Session
     }
 
@@ -45,7 +45,7 @@ public class SessionTest {
      * Test the property 'id'
      */
     @Test
-    public void idTest() {
+    void idTest() {
         // TODO: test id
     }
 
@@ -53,7 +53,7 @@ public class SessionTest {
      * Test the property 'name'
      */
     @Test
-    public void nameTest() {
+    void nameTest() {
         // TODO: test name
     }
 
@@ -61,7 +61,7 @@ public class SessionTest {
      * Test the property 'position'
      */
     @Test
-    public void positionTest() {
+    void positionTest() {
         // TODO: test position
     }
 
@@ -69,7 +69,7 @@ public class SessionTest {
      * Test the property 'exercises'
      */
     @Test
-    public void exercisesTest() {
+    void exercisesTest() {
         // TODO: test exercises
     }
 

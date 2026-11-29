@@ -14,6 +14,7 @@
 package com.experiencequality.routineservice.api;
 
 import com.experiencequality.routineservice.invoker.ApiException;
+import org.jspecify.annotations.Nullable;
 import com.experiencequality.routineservice.model.Problem;
 import com.experiencequality.routineservice.model.Routine;
 import com.experiencequality.routineservice.model.RoutineCreate;
@@ -27,6 +28,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
 
 /**
  * API tests for RoutinesApi
@@ -36,59 +39,95 @@ public class RoutinesApiTest {
 
     private final RoutinesApi api = new RoutinesApi();
 
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void archiveRoutineTest() throws ApiException {
         String ifMatch = null;
         UUID routineId = null;
+        
         api.archiveRoutine(ifMatch, routineId);
+        
         // TODO: test validations
     }
-
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void createRoutineTest() throws ApiException {
         RoutineCreate routineCreate = null;
-        Routine response = api.createRoutine(routineCreate);
+        Routine response = 
+        api.createRoutine(routineCreate);
+        
         // TODO: test validations
     }
-
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void getRoutineTest() throws ApiException {
         UUID routineId = null;
-        Routine response = api.getRoutine(routineId);
+        Routine response = 
+        api.getRoutine(routineId);
+        
         // TODO: test validations
     }
-
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void listRoutinesTest() throws ApiException {
         Integer limit = null;
         String cursor = null;
         Boolean includeArchived = null;
-        RoutinePage response = api.listRoutines(limit, cursor, includeArchived);
+        RoutinePage response = 
+        api.listRoutines(limit, cursor, includeArchived);
+        
         // TODO: test validations
     }
-
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void updateRoutineTest() throws ApiException {
         String ifMatch = null;
         UUID routineId = null;
         RoutinePatch routinePatch = null;
-        Routine response = api.updateRoutine(ifMatch, routineId, routinePatch);
+        Routine response = 
+        api.updateRoutine(ifMatch, routineId, routinePatch);
+        
         // TODO: test validations
     }
-
+    
 }

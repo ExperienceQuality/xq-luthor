@@ -13,86 +13,72 @@
 
 package com.experiencequality.routineservice.model;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.StringJoiner;
 import java.util.Objects;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import java.util.Map;
+import java.util.HashMap;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonParseException;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.reflect.TypeToken;
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import com.experiencequality.routineservice.invoker.JSON;
-
+import com.experiencequality.routineservice.invoker.ApiClient;
 /**
  * RoutineListItem
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.26.0")
+@JsonPropertyOrder({
+  RoutineListItem.JSON_PROPERTY_ID,
+  RoutineListItem.JSON_PROPERTY_NAME,
+  RoutineListItem.JSON_PROPERTY_NOTES,
+  RoutineListItem.JSON_PROPERTY_ARCHIVED_AT,
+  RoutineListItem.JSON_PROPERTY_VERSION,
+  RoutineListItem.JSON_PROPERTY_CREATED_AT,
+  RoutineListItem.JSON_PROPERTY_UPDATED_AT
+})
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class RoutineListItem {
-  public static final String SERIALIZED_NAME_ID = "id";
-  @SerializedName(SERIALIZED_NAME_ID)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_ID = "id";
+  
   private UUID id;
 
-  public static final String SERIALIZED_NAME_NAME = "name";
-  @SerializedName(SERIALIZED_NAME_NAME)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_NAME = "name";
+  
   private String name;
 
-  public static final String SERIALIZED_NAME_NOTES = "notes";
-  @SerializedName(SERIALIZED_NAME_NOTES)
-  @javax.annotation.Nullable
-  private String notes;
+  public static final String JSON_PROPERTY_NOTES = "notes";
+  private JsonNullable<String> notes = JsonNullable.<String>undefined();
 
-  public static final String SERIALIZED_NAME_ARCHIVED_AT = "archivedAt";
-  @SerializedName(SERIALIZED_NAME_ARCHIVED_AT)
-  @javax.annotation.Nullable
-  private OffsetDateTime archivedAt;
+  public static final String JSON_PROPERTY_ARCHIVED_AT = "archivedAt";
+  private JsonNullable<OffsetDateTime> archivedAt = JsonNullable.<OffsetDateTime>undefined();
 
-  public static final String SERIALIZED_NAME_VERSION = "version";
-  @SerializedName(SERIALIZED_NAME_VERSION)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_VERSION = "version";
+  
   private Integer version;
 
-  public static final String SERIALIZED_NAME_CREATED_AT = "createdAt";
-  @SerializedName(SERIALIZED_NAME_CREATED_AT)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_CREATED_AT = "createdAt";
+  
   private OffsetDateTime createdAt;
 
-  public static final String SERIALIZED_NAME_UPDATED_AT = "updatedAt";
-  @SerializedName(SERIALIZED_NAME_UPDATED_AT)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_UPDATED_AT = "updatedAt";
+  
   private OffsetDateTime updatedAt;
 
-  public RoutineListItem() {
+  public RoutineListItem() { 
   }
 
-  public RoutineListItem id(@javax.annotation.Nonnull UUID id) {
+  public RoutineListItem id(UUID id) {
     this.id = id;
     return this;
   }
@@ -101,17 +87,22 @@ public class RoutineListItem {
    * Get id
    * @return id
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_ID, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public UUID getId() {
     return id;
   }
 
-  public void setId(@javax.annotation.Nonnull UUID id) {
+
+  @JsonProperty(value = JSON_PROPERTY_ID, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(UUID id) {
     this.id = id;
   }
 
 
-  public RoutineListItem name(@javax.annotation.Nonnull String name) {
+  public RoutineListItem name(String name) {
     this.name = name;
     return this;
   }
@@ -120,18 +111,23 @@ public class RoutineListItem {
    * Get name
    * @return name
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_NAME, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getName() {
     return name;
   }
 
-  public void setName(@javax.annotation.Nonnull String name) {
+
+  @JsonProperty(value = JSON_PROPERTY_NAME, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setName(String name) {
     this.name = name;
   }
 
 
-  public RoutineListItem notes(@javax.annotation.Nullable String notes) {
-    this.notes = notes;
+  public RoutineListItem notes(@Nullable String notes) {
+    this.notes = JsonNullable.<String>of(notes);
     return this;
   }
 
@@ -139,18 +135,31 @@ public class RoutineListItem {
    * Get notes
    * @return notes
    */
-  @javax.annotation.Nullable
-  public String getNotes() {
-    return notes;
+  
+  @JsonIgnore
+  public @Nullable String getNotes() {
+        return notes.orElse(null);
   }
 
-  public void setNotes(@javax.annotation.Nullable String notes) {
+  @JsonProperty(value = JSON_PROPERTY_NOTES, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+
+  public JsonNullable<String> getNotes_JsonNullable() {
+    return notes;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_NOTES)
+  public void setNotes_JsonNullable(JsonNullable<String> notes) {
     this.notes = notes;
   }
 
+  public void setNotes(@Nullable String notes) {
+    this.notes = JsonNullable.<String>of(notes);
+  }
 
-  public RoutineListItem archivedAt(@javax.annotation.Nullable OffsetDateTime archivedAt) {
-    this.archivedAt = archivedAt;
+
+  public RoutineListItem archivedAt(@Nullable OffsetDateTime archivedAt) {
+    this.archivedAt = JsonNullable.<OffsetDateTime>of(archivedAt);
     return this;
   }
 
@@ -158,17 +167,30 @@ public class RoutineListItem {
    * Get archivedAt
    * @return archivedAt
    */
-  @javax.annotation.Nullable
-  public OffsetDateTime getArchivedAt() {
-    return archivedAt;
+  
+  @JsonIgnore
+  public @Nullable OffsetDateTime getArchivedAt() {
+        return archivedAt.orElse(null);
   }
 
-  public void setArchivedAt(@javax.annotation.Nullable OffsetDateTime archivedAt) {
+  @JsonProperty(value = JSON_PROPERTY_ARCHIVED_AT, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+
+  public JsonNullable<OffsetDateTime> getArchivedAt_JsonNullable() {
+    return archivedAt;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ARCHIVED_AT)
+  public void setArchivedAt_JsonNullable(JsonNullable<OffsetDateTime> archivedAt) {
     this.archivedAt = archivedAt;
   }
 
+  public void setArchivedAt(@Nullable OffsetDateTime archivedAt) {
+    this.archivedAt = JsonNullable.<OffsetDateTime>of(archivedAt);
+  }
 
-  public RoutineListItem version(@javax.annotation.Nonnull Integer version) {
+
+  public RoutineListItem version(Integer version) {
     this.version = version;
     return this;
   }
@@ -178,17 +200,22 @@ public class RoutineListItem {
    * minimum: 1
    * @return version
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_VERSION, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Integer getVersion() {
     return version;
   }
 
-  public void setVersion(@javax.annotation.Nonnull Integer version) {
+
+  @JsonProperty(value = JSON_PROPERTY_VERSION, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setVersion(Integer version) {
     this.version = version;
   }
 
 
-  public RoutineListItem createdAt(@javax.annotation.Nonnull OffsetDateTime createdAt) {
+  public RoutineListItem createdAt(OffsetDateTime createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -197,17 +224,22 @@ public class RoutineListItem {
    * Get createdAt
    * @return createdAt
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_CREATED_AT, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public OffsetDateTime getCreatedAt() {
     return createdAt;
   }
 
-  public void setCreatedAt(@javax.annotation.Nonnull OffsetDateTime createdAt) {
+
+  @JsonProperty(value = JSON_PROPERTY_CREATED_AT, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(OffsetDateTime createdAt) {
     this.createdAt = createdAt;
   }
 
 
-  public RoutineListItem updatedAt(@javax.annotation.Nonnull OffsetDateTime updatedAt) {
+  public RoutineListItem updatedAt(OffsetDateTime updatedAt) {
     this.updatedAt = updatedAt;
     return this;
   }
@@ -216,17 +248,24 @@ public class RoutineListItem {
    * Get updatedAt
    * @return updatedAt
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_UPDATED_AT, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public OffsetDateTime getUpdatedAt() {
     return updatedAt;
   }
 
-  public void setUpdatedAt(@javax.annotation.Nonnull OffsetDateTime updatedAt) {
+
+  @JsonProperty(value = JSON_PROPERTY_UPDATED_AT, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setUpdatedAt(OffsetDateTime updatedAt) {
     this.updatedAt = updatedAt;
   }
 
 
-
+  /**
+   * Return true if this RoutineListItem object is equal to o.
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -238,8 +277,8 @@ public class RoutineListItem {
     RoutineListItem routineListItem = (RoutineListItem) o;
     return Objects.equals(this.id, routineListItem.id) &&
         Objects.equals(this.name, routineListItem.name) &&
-        Objects.equals(this.notes, routineListItem.notes) &&
-        Objects.equals(this.archivedAt, routineListItem.archivedAt) &&
+        equalsNullable(this.notes, routineListItem.notes) &&
+        equalsNullable(this.archivedAt, routineListItem.archivedAt) &&
         Objects.equals(this.version, routineListItem.version) &&
         Objects.equals(this.createdAt, routineListItem.createdAt) &&
         Objects.equals(this.updatedAt, routineListItem.updatedAt);
@@ -251,7 +290,7 @@ public class RoutineListItem {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, notes, archivedAt, version, createdAt, updatedAt);
+    return Objects.hash(id, name, hashCodeNullable(notes), hashCodeNullable(archivedAt), version, createdAt, updatedAt);
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -284,104 +323,74 @@ public class RoutineListItem {
     return o == null ? "null" : o.toString().replace("\n", "\n    ");
   }
 
-
-  public static HashSet<String> openapiFields;
-  public static HashSet<String> openapiRequiredFields;
-
-  static {
-    // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "name", "notes", "archivedAt", "version", "createdAt", "updatedAt"));
-
-    // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "name", "version", "createdAt", "updatedAt"));
+  /**
+   * Convert the instance into URL query string.
+   *
+   * @return URL query string
+   */
+  public String toUrlQueryString() {
+    return toUrlQueryString(null);
   }
 
   /**
-   * Validates the JSON Element and throws an exception if issues found
+   * Convert the instance into URL query string.
    *
-   * @param jsonElement JSON Element
-   * @throws IOException if the JSON Element is invalid with respect to RoutineListItem
+   * @param prefix prefix of the query string
+   * @return URL query string
    */
-  public static void validateJsonElement(JsonElement jsonElement) throws IOException {
-      if (jsonElement == null) {
-        if (!RoutineListItem.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in RoutineListItem is not found in the empty JSON string", RoutineListItem.openapiRequiredFields.toString()));
-        }
-      }
-
-      Set<Map.Entry<String, JsonElement>> entries = jsonElement.getAsJsonObject().entrySet();
-      // check to see if the JSON string contains additional fields
-      for (Map.Entry<String, JsonElement> entry : entries) {
-        if (!RoutineListItem.openapiFields.contains(entry.getKey())) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `RoutineListItem` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
-        }
-      }
-
-      // check to make sure all required properties/fields are present in the JSON string
-      for (String requiredField : RoutineListItem.openapiRequiredFields) {
-        if (jsonElement.getAsJsonObject().get(requiredField) == null) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field `%s` is not found in the JSON string: %s", requiredField, jsonElement.toString()));
-        }
-      }
-        JsonObject jsonObj = jsonElement.getAsJsonObject();
-      if (!jsonObj.get("id").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("id").toString()));
-      }
-      if (!jsonObj.get("name").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));
-      }
-      if ((jsonObj.get("notes") != null && !jsonObj.get("notes").isJsonNull()) && !jsonObj.get("notes").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `notes` to be a primitive type in the JSON string but got `%s`", jsonObj.get("notes").toString()));
-      }
-  }
-
-  public static class CustomTypeAdapterFactory implements TypeAdapterFactory {
-    @SuppressWarnings("unchecked")
-    @Override
-    public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-       if (!RoutineListItem.class.isAssignableFrom(type.getRawType())) {
-         return null; // this class only serializes 'RoutineListItem' and its subtypes
-       }
-       final TypeAdapter<JsonElement> elementAdapter = gson.getAdapter(JsonElement.class);
-       final TypeAdapter<RoutineListItem> thisAdapter
-                        = gson.getDelegateAdapter(this, TypeToken.get(RoutineListItem.class));
-
-       return (TypeAdapter<T>) new TypeAdapter<RoutineListItem>() {
-           @Override
-           public void write(JsonWriter out, RoutineListItem value) throws IOException {
-             JsonObject obj = thisAdapter.toJsonTree(value).getAsJsonObject();
-             elementAdapter.write(out, obj);
-           }
-
-           @Override
-           public RoutineListItem read(JsonReader in) throws IOException {
-             JsonElement jsonElement = elementAdapter.read(in);
-             validateJsonElement(jsonElement);
-             return thisAdapter.fromJsonTree(jsonElement);
-           }
-
-       }.nullSafe();
+  public String toUrlQueryString(String prefix) {
+    String suffix = "";
+    String containerSuffix = "";
+    String containerPrefix = "";
+    if (prefix == null) {
+      // style=form, explode=true, e.g. /pet?name=cat&type=manx
+      prefix = "";
+    } else {
+      // deepObject style e.g. /pet?id[name]=cat&id[type]=manx
+      prefix = prefix + "[";
+      suffix = "]";
+      containerSuffix = "]";
+      containerPrefix = "[";
     }
-  }
 
-  /**
-   * Create an instance of RoutineListItem given an JSON string
-   *
-   * @param jsonString JSON string
-   * @return An instance of RoutineListItem
-   * @throws IOException if the JSON string is invalid with respect to RoutineListItem
-   */
-  public static RoutineListItem fromJson(String jsonString) throws IOException {
-    return JSON.getGson().fromJson(jsonString, RoutineListItem.class);
-  }
+    StringJoiner joiner = new StringJoiner("&");
 
-  /**
-   * Convert an instance of RoutineListItem to an JSON string
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    return JSON.getGson().toJson(this);
+    // add `id` to the URL query string
+    if (getId() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sid%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getId()))));
+    }
+
+    // add `name` to the URL query string
+    if (getName() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sname%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getName()))));
+    }
+
+    // add `notes` to the URL query string
+    if (getNotes() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%snotes%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getNotes()))));
+    }
+
+    // add `archivedAt` to the URL query string
+    if (getArchivedAt() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sarchivedAt%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getArchivedAt()))));
+    }
+
+    // add `version` to the URL query string
+    if (getVersion() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sversion%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getVersion()))));
+    }
+
+    // add `createdAt` to the URL query string
+    if (getCreatedAt() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%screatedAt%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCreatedAt()))));
+    }
+
+    // add `updatedAt` to the URL query string
+    if (getUpdatedAt() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%supdatedAt%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUpdatedAt()))));
+    }
+
+    return joiner.toString();
   }
 }
 

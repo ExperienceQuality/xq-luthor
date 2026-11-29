@@ -13,66 +13,51 @@
 
 package com.experiencequality.routineservice.model;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.StringJoiner;
 import java.util.Objects;
+import java.util.Map;
+import java.util.HashMap;
 import com.experiencequality.routineservice.model.ExercisePrescription;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonParseException;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.reflect.TypeToken;
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import com.experiencequality.routineservice.invoker.JSON;
-
+import com.experiencequality.routineservice.invoker.ApiClient;
 /**
  * SessionWrite
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.26.0")
+@JsonPropertyOrder({
+  SessionWrite.JSON_PROPERTY_NAME,
+  SessionWrite.JSON_PROPERTY_POSITION,
+  SessionWrite.JSON_PROPERTY_EXERCISES
+})
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class SessionWrite {
-  public static final String SERIALIZED_NAME_NAME = "name";
-  @SerializedName(SERIALIZED_NAME_NAME)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_NAME = "name";
+  
   private String name;
 
-  public static final String SERIALIZED_NAME_POSITION = "position";
-  @SerializedName(SERIALIZED_NAME_POSITION)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_POSITION = "position";
+  
   private Integer position;
 
-  public static final String SERIALIZED_NAME_EXERCISES = "exercises";
-  @SerializedName(SERIALIZED_NAME_EXERCISES)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_EXERCISES = "exercises";
+  
   private List<ExercisePrescription> exercises = new ArrayList<>();
 
-  public SessionWrite() {
+  public SessionWrite() { 
   }
 
-  public SessionWrite name(@javax.annotation.Nonnull String name) {
+  public SessionWrite name(String name) {
     this.name = name;
     return this;
   }
@@ -81,17 +66,22 @@ public class SessionWrite {
    * Get name
    * @return name
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_NAME, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getName() {
     return name;
   }
 
-  public void setName(@javax.annotation.Nonnull String name) {
+
+  @JsonProperty(value = JSON_PROPERTY_NAME, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setName(String name) {
     this.name = name;
   }
 
 
-  public SessionWrite position(@javax.annotation.Nonnull Integer position) {
+  public SessionWrite position(Integer position) {
     this.position = position;
     return this;
   }
@@ -101,17 +91,22 @@ public class SessionWrite {
    * minimum: 0
    * @return position
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_POSITION, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Integer getPosition() {
     return position;
   }
 
-  public void setPosition(@javax.annotation.Nonnull Integer position) {
+
+  @JsonProperty(value = JSON_PROPERTY_POSITION, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setPosition(Integer position) {
     this.position = position;
   }
 
 
-  public SessionWrite exercises(@javax.annotation.Nonnull List<ExercisePrescription> exercises) {
+  public SessionWrite exercises(List<ExercisePrescription> exercises) {
     this.exercises = exercises;
     return this;
   }
@@ -128,17 +123,24 @@ public class SessionWrite {
    * Get exercises
    * @return exercises
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_EXERCISES, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<ExercisePrescription> getExercises() {
     return exercises;
   }
 
-  public void setExercises(@javax.annotation.Nonnull List<ExercisePrescription> exercises) {
+
+  @JsonProperty(value = JSON_PROPERTY_EXERCISES, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setExercises(List<ExercisePrescription> exercises) {
     this.exercises = exercises;
   }
 
 
-
+  /**
+   * Return true if this SessionWrite object is equal to o.
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -177,108 +179,59 @@ public class SessionWrite {
     return o == null ? "null" : o.toString().replace("\n", "\n    ");
   }
 
-
-  public static HashSet<String> openapiFields;
-  public static HashSet<String> openapiRequiredFields;
-
-  static {
-    // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("name", "position", "exercises"));
-
-    // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("name", "position", "exercises"));
+  /**
+   * Convert the instance into URL query string.
+   *
+   * @return URL query string
+   */
+  public String toUrlQueryString() {
+    return toUrlQueryString(null);
   }
 
   /**
-   * Validates the JSON Element and throws an exception if issues found
+   * Convert the instance into URL query string.
    *
-   * @param jsonElement JSON Element
-   * @throws IOException if the JSON Element is invalid with respect to SessionWrite
+   * @param prefix prefix of the query string
+   * @return URL query string
    */
-  public static void validateJsonElement(JsonElement jsonElement) throws IOException {
-      if (jsonElement == null) {
-        if (!SessionWrite.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in SessionWrite is not found in the empty JSON string", SessionWrite.openapiRequiredFields.toString()));
-        }
-      }
-
-      Set<Map.Entry<String, JsonElement>> entries = jsonElement.getAsJsonObject().entrySet();
-      // check to see if the JSON string contains additional fields
-      for (Map.Entry<String, JsonElement> entry : entries) {
-        if (!SessionWrite.openapiFields.contains(entry.getKey())) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `SessionWrite` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
-        }
-      }
-
-      // check to make sure all required properties/fields are present in the JSON string
-      for (String requiredField : SessionWrite.openapiRequiredFields) {
-        if (jsonElement.getAsJsonObject().get(requiredField) == null) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field `%s` is not found in the JSON string: %s", requiredField, jsonElement.toString()));
-        }
-      }
-        JsonObject jsonObj = jsonElement.getAsJsonObject();
-      if (!jsonObj.get("name").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));
-      }
-      if (jsonObj.get("exercises") != null) {
-        if (!jsonObj.get("exercises").isJsonArray()) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `exercises` to be an array in the JSON string but got `%s`", jsonObj.get("exercises").toString()));
-        }
-        JsonArray jsonArrayexercises = jsonObj.getAsJsonArray("exercises");
-        // validate the required field `exercises` (array)
-        for (int i = 0; i < jsonArrayexercises.size(); i++) {
-          ExercisePrescription.validateJsonElement(jsonArrayexercises.get(i));
-        }
-      }
-  }
-
-  public static class CustomTypeAdapterFactory implements TypeAdapterFactory {
-    @SuppressWarnings("unchecked")
-    @Override
-    public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-       if (!SessionWrite.class.isAssignableFrom(type.getRawType())) {
-         return null; // this class only serializes 'SessionWrite' and its subtypes
-       }
-       final TypeAdapter<JsonElement> elementAdapter = gson.getAdapter(JsonElement.class);
-       final TypeAdapter<SessionWrite> thisAdapter
-                        = gson.getDelegateAdapter(this, TypeToken.get(SessionWrite.class));
-
-       return (TypeAdapter<T>) new TypeAdapter<SessionWrite>() {
-           @Override
-           public void write(JsonWriter out, SessionWrite value) throws IOException {
-             JsonObject obj = thisAdapter.toJsonTree(value).getAsJsonObject();
-             elementAdapter.write(out, obj);
-           }
-
-           @Override
-           public SessionWrite read(JsonReader in) throws IOException {
-             JsonElement jsonElement = elementAdapter.read(in);
-             validateJsonElement(jsonElement);
-             return thisAdapter.fromJsonTree(jsonElement);
-           }
-
-       }.nullSafe();
+  public String toUrlQueryString(String prefix) {
+    String suffix = "";
+    String containerSuffix = "";
+    String containerPrefix = "";
+    if (prefix == null) {
+      // style=form, explode=true, e.g. /pet?name=cat&type=manx
+      prefix = "";
+    } else {
+      // deepObject style e.g. /pet?id[name]=cat&id[type]=manx
+      prefix = prefix + "[";
+      suffix = "]";
+      containerSuffix = "]";
+      containerPrefix = "[";
     }
-  }
 
-  /**
-   * Create an instance of SessionWrite given an JSON string
-   *
-   * @param jsonString JSON string
-   * @return An instance of SessionWrite
-   * @throws IOException if the JSON string is invalid with respect to SessionWrite
-   */
-  public static SessionWrite fromJson(String jsonString) throws IOException {
-    return JSON.getGson().fromJson(jsonString, SessionWrite.class);
-  }
+    StringJoiner joiner = new StringJoiner("&");
 
-  /**
-   * Convert an instance of SessionWrite to an JSON string
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    return JSON.getGson().toJson(this);
+    // add `name` to the URL query string
+    if (getName() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sname%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getName()))));
+    }
+
+    // add `position` to the URL query string
+    if (getPosition() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sposition%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPosition()))));
+    }
+
+    // add `exercises` to the URL query string
+    if (getExercises() != null) {
+      for (int i = 0; i < getExercises().size(); i++) {
+        if (getExercises().get(i) != null) {
+          joiner.add(getExercises().get(i).toUrlQueryString(String.format(java.util.Locale.ROOT, "%sexercises%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
+    return joiner.toString();
   }
 }
 

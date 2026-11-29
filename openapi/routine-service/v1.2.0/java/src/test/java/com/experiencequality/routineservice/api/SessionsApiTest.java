@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
 
 /**
  * API tests for SessionsApi
@@ -34,43 +36,70 @@ public class SessionsApiTest {
 
     private final SessionsApi api = new SessionsApi();
 
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void addSessionTest() throws ApiException {
         String ifMatch = null;
         UUID routineId = null;
         SessionWrite sessionWrite = null;
-        Session response = api.addSession(ifMatch, routineId, sessionWrite);
+        Session response = 
+        api.addSession(ifMatch, routineId, sessionWrite);
+        
         // TODO: test validations
     }
-
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void deleteSessionTest() throws ApiException {
         String ifMatch = null;
         UUID routineId = null;
         UUID sessionId = null;
+        
         api.deleteSession(ifMatch, routineId, sessionId);
+        
         // TODO: test validations
     }
-
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void getSessionTest() throws ApiException {
         UUID routineId = null;
         UUID sessionId = null;
-        Session response = api.getSession(routineId, sessionId);
+        Session response = 
+        api.getSession(routineId, sessionId);
+        
         // TODO: test validations
     }
-
+    
     /**
-     * @throws ApiException if the Api call fails
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
      */
     @Test
     public void replaceSessionTest() throws ApiException {
@@ -78,8 +107,10 @@ public class SessionsApiTest {
         UUID routineId = null;
         UUID sessionId = null;
         SessionWrite sessionWrite = null;
-        Session response = api.replaceSession(ifMatch, routineId, sessionId, sessionWrite);
+        Session response = 
+        api.replaceSession(ifMatch, routineId, sessionId, sessionWrite);
+        
         // TODO: test validations
     }
-
+    
 }

@@ -13,61 +13,46 @@
 
 package com.experiencequality.exerciseservice.model;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.StringJoiner;
 import java.util.Objects;
+import java.util.Map;
+import java.util.HashMap;
 import com.experiencequality.exerciseservice.model.ExerciseLog;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonParseException;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.reflect.TypeToken;
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import com.experiencequality.exerciseservice.invoker.JSON;
-
+import com.experiencequality.exerciseservice.invoker.ApiClient;
 /**
  * ExerciseLogPage
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.26.0")
+@JsonPropertyOrder({
+  ExerciseLogPage.JSON_PROPERTY_ITEMS,
+  ExerciseLogPage.JSON_PROPERTY_NEXT_CURSOR
+})
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class ExerciseLogPage {
-  public static final String SERIALIZED_NAME_ITEMS = "items";
-  @SerializedName(SERIALIZED_NAME_ITEMS)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_ITEMS = "items";
+  
   private List<ExerciseLog> items = new ArrayList<>();
 
-  public static final String SERIALIZED_NAME_NEXT_CURSOR = "nextCursor";
-  @SerializedName(SERIALIZED_NAME_NEXT_CURSOR)
-  @javax.annotation.Nullable
-  private String nextCursor;
+  public static final String JSON_PROPERTY_NEXT_CURSOR = "nextCursor";
+  
+  private @Nullable String nextCursor;
 
-  public ExerciseLogPage() {
+  public ExerciseLogPage() { 
   }
 
-  public ExerciseLogPage items(@javax.annotation.Nonnull List<ExerciseLog> items) {
+  public ExerciseLogPage items(List<ExerciseLog> items) {
     this.items = items;
     return this;
   }
@@ -84,17 +69,22 @@ public class ExerciseLogPage {
    * Get items
    * @return items
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_ITEMS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<ExerciseLog> getItems() {
     return items;
   }
 
-  public void setItems(@javax.annotation.Nonnull List<ExerciseLog> items) {
+
+  @JsonProperty(value = JSON_PROPERTY_ITEMS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setItems(List<ExerciseLog> items) {
     this.items = items;
   }
 
 
-  public ExerciseLogPage nextCursor(@javax.annotation.Nullable String nextCursor) {
+  public ExerciseLogPage nextCursor(@Nullable String nextCursor) {
     this.nextCursor = nextCursor;
     return this;
   }
@@ -103,17 +93,24 @@ public class ExerciseLogPage {
    * Get nextCursor
    * @return nextCursor
    */
-  @javax.annotation.Nullable
-  public String getNextCursor() {
+  
+  @JsonProperty(value = JSON_PROPERTY_NEXT_CURSOR, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public @Nullable String getNextCursor() {
     return nextCursor;
   }
 
-  public void setNextCursor(@javax.annotation.Nullable String nextCursor) {
+
+  @JsonProperty(value = JSON_PROPERTY_NEXT_CURSOR, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setNextCursor(@Nullable String nextCursor) {
     this.nextCursor = nextCursor;
   }
 
 
-
+  /**
+   * Return true if this ExerciseLogPage object is equal to o.
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -150,108 +147,54 @@ public class ExerciseLogPage {
     return o == null ? "null" : o.toString().replace("\n", "\n    ");
   }
 
-
-  public static HashSet<String> openapiFields;
-  public static HashSet<String> openapiRequiredFields;
-
-  static {
-    // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("items", "nextCursor"));
-
-    // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("items", "nextCursor"));
+  /**
+   * Convert the instance into URL query string.
+   *
+   * @return URL query string
+   */
+  public String toUrlQueryString() {
+    return toUrlQueryString(null);
   }
 
   /**
-   * Validates the JSON Element and throws an exception if issues found
+   * Convert the instance into URL query string.
    *
-   * @param jsonElement JSON Element
-   * @throws IOException if the JSON Element is invalid with respect to ExerciseLogPage
+   * @param prefix prefix of the query string
+   * @return URL query string
    */
-  public static void validateJsonElement(JsonElement jsonElement) throws IOException {
-      if (jsonElement == null) {
-        if (!ExerciseLogPage.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in ExerciseLogPage is not found in the empty JSON string", ExerciseLogPage.openapiRequiredFields.toString()));
-        }
-      }
-
-      Set<Map.Entry<String, JsonElement>> entries = jsonElement.getAsJsonObject().entrySet();
-      // check to see if the JSON string contains additional fields
-      for (Map.Entry<String, JsonElement> entry : entries) {
-        if (!ExerciseLogPage.openapiFields.contains(entry.getKey())) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `ExerciseLogPage` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
-        }
-      }
-
-      // check to make sure all required properties/fields are present in the JSON string
-      for (String requiredField : ExerciseLogPage.openapiRequiredFields) {
-        if (jsonElement.getAsJsonObject().get(requiredField) == null) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field `%s` is not found in the JSON string: %s", requiredField, jsonElement.toString()));
-        }
-      }
-        JsonObject jsonObj = jsonElement.getAsJsonObject();
-      if (jsonObj.get("items") != null) {
-        if (!jsonObj.get("items").isJsonArray()) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `items` to be an array in the JSON string but got `%s`", jsonObj.get("items").toString()));
-        }
-        JsonArray jsonArrayitems = jsonObj.getAsJsonArray("items");
-        // validate the required field `items` (array)
-        for (int i = 0; i < jsonArrayitems.size(); i++) {
-          ExerciseLog.validateJsonElement(jsonArrayitems.get(i));
-        }
-      }
-      if ((jsonObj.get("nextCursor") != null && !jsonObj.get("nextCursor").isJsonNull()) && !jsonObj.get("nextCursor").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `nextCursor` to be a primitive type in the JSON string but got `%s`", jsonObj.get("nextCursor").toString()));
-      }
-  }
-
-  public static class CustomTypeAdapterFactory implements TypeAdapterFactory {
-    @SuppressWarnings("unchecked")
-    @Override
-    public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-       if (!ExerciseLogPage.class.isAssignableFrom(type.getRawType())) {
-         return null; // this class only serializes 'ExerciseLogPage' and its subtypes
-       }
-       final TypeAdapter<JsonElement> elementAdapter = gson.getAdapter(JsonElement.class);
-       final TypeAdapter<ExerciseLogPage> thisAdapter
-                        = gson.getDelegateAdapter(this, TypeToken.get(ExerciseLogPage.class));
-
-       return (TypeAdapter<T>) new TypeAdapter<ExerciseLogPage>() {
-           @Override
-           public void write(JsonWriter out, ExerciseLogPage value) throws IOException {
-             JsonObject obj = thisAdapter.toJsonTree(value).getAsJsonObject();
-             elementAdapter.write(out, obj);
-           }
-
-           @Override
-           public ExerciseLogPage read(JsonReader in) throws IOException {
-             JsonElement jsonElement = elementAdapter.read(in);
-             validateJsonElement(jsonElement);
-             return thisAdapter.fromJsonTree(jsonElement);
-           }
-
-       }.nullSafe();
+  public String toUrlQueryString(String prefix) {
+    String suffix = "";
+    String containerSuffix = "";
+    String containerPrefix = "";
+    if (prefix == null) {
+      // style=form, explode=true, e.g. /pet?name=cat&type=manx
+      prefix = "";
+    } else {
+      // deepObject style e.g. /pet?id[name]=cat&id[type]=manx
+      prefix = prefix + "[";
+      suffix = "]";
+      containerSuffix = "]";
+      containerPrefix = "[";
     }
-  }
 
-  /**
-   * Create an instance of ExerciseLogPage given an JSON string
-   *
-   * @param jsonString JSON string
-   * @return An instance of ExerciseLogPage
-   * @throws IOException if the JSON string is invalid with respect to ExerciseLogPage
-   */
-  public static ExerciseLogPage fromJson(String jsonString) throws IOException {
-    return JSON.getGson().fromJson(jsonString, ExerciseLogPage.class);
-  }
+    StringJoiner joiner = new StringJoiner("&");
 
-  /**
-   * Convert an instance of ExerciseLogPage to an JSON string
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    return JSON.getGson().toJson(this);
+    // add `items` to the URL query string
+    if (getItems() != null) {
+      for (int i = 0; i < getItems().size(); i++) {
+        if (getItems().get(i) != null) {
+          joiner.add(getItems().get(i).toUrlQueryString(String.format(java.util.Locale.ROOT, "%sitems%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
+    // add `nextCursor` to the URL query string
+    if (getNextCursor() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%snextCursor%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getNextCursor()))));
+    }
+
+    return joiner.toString();
   }
 }
 

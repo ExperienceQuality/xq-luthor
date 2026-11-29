@@ -13,68 +13,53 @@
 
 package com.experiencequality.routineservice.model;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.StringJoiner;
 import java.util.Objects;
+import java.util.Map;
+import java.util.HashMap;
 import com.experiencequality.routineservice.model.SnapshotEntry;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonParseException;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.reflect.TypeToken;
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import com.experiencequality.routineservice.invoker.JSON;
-
+import com.experiencequality.routineservice.invoker.ApiClient;
 /**
  * Snapshot
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.26.0")
+@JsonPropertyOrder({
+  Snapshot.JSON_PROPERTY_ID,
+  Snapshot.JSON_PROPERTY_CAPTURED_AT,
+  Snapshot.JSON_PROPERTY_ENTRIES
+})
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class Snapshot {
-  public static final String SERIALIZED_NAME_ID = "id";
-  @SerializedName(SERIALIZED_NAME_ID)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_ID = "id";
+  
   private UUID id;
 
-  public static final String SERIALIZED_NAME_CAPTURED_AT = "capturedAt";
-  @SerializedName(SERIALIZED_NAME_CAPTURED_AT)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_CAPTURED_AT = "capturedAt";
+  
   private OffsetDateTime capturedAt;
 
-  public static final String SERIALIZED_NAME_ENTRIES = "entries";
-  @SerializedName(SERIALIZED_NAME_ENTRIES)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_ENTRIES = "entries";
+  
   private List<SnapshotEntry> entries = new ArrayList<>();
 
-  public Snapshot() {
+  public Snapshot() { 
   }
 
-  public Snapshot id(@javax.annotation.Nonnull UUID id) {
+  public Snapshot id(UUID id) {
     this.id = id;
     return this;
   }
@@ -83,17 +68,22 @@ public class Snapshot {
    * Get id
    * @return id
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_ID, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public UUID getId() {
     return id;
   }
 
-  public void setId(@javax.annotation.Nonnull UUID id) {
+
+  @JsonProperty(value = JSON_PROPERTY_ID, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(UUID id) {
     this.id = id;
   }
 
 
-  public Snapshot capturedAt(@javax.annotation.Nonnull OffsetDateTime capturedAt) {
+  public Snapshot capturedAt(OffsetDateTime capturedAt) {
     this.capturedAt = capturedAt;
     return this;
   }
@@ -102,17 +92,22 @@ public class Snapshot {
    * Get capturedAt
    * @return capturedAt
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_CAPTURED_AT, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public OffsetDateTime getCapturedAt() {
     return capturedAt;
   }
 
-  public void setCapturedAt(@javax.annotation.Nonnull OffsetDateTime capturedAt) {
+
+  @JsonProperty(value = JSON_PROPERTY_CAPTURED_AT, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCapturedAt(OffsetDateTime capturedAt) {
     this.capturedAt = capturedAt;
   }
 
 
-  public Snapshot entries(@javax.annotation.Nonnull List<SnapshotEntry> entries) {
+  public Snapshot entries(List<SnapshotEntry> entries) {
     this.entries = entries;
     return this;
   }
@@ -129,17 +124,24 @@ public class Snapshot {
    * Get entries
    * @return entries
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_ENTRIES, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<SnapshotEntry> getEntries() {
     return entries;
   }
 
-  public void setEntries(@javax.annotation.Nonnull List<SnapshotEntry> entries) {
+
+  @JsonProperty(value = JSON_PROPERTY_ENTRIES, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setEntries(List<SnapshotEntry> entries) {
     this.entries = entries;
   }
 
 
-
+  /**
+   * Return true if this Snapshot object is equal to o.
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -178,108 +180,59 @@ public class Snapshot {
     return o == null ? "null" : o.toString().replace("\n", "\n    ");
   }
 
-
-  public static HashSet<String> openapiFields;
-  public static HashSet<String> openapiRequiredFields;
-
-  static {
-    // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("id", "capturedAt", "entries"));
-
-    // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("id", "capturedAt", "entries"));
+  /**
+   * Convert the instance into URL query string.
+   *
+   * @return URL query string
+   */
+  public String toUrlQueryString() {
+    return toUrlQueryString(null);
   }
 
   /**
-   * Validates the JSON Element and throws an exception if issues found
+   * Convert the instance into URL query string.
    *
-   * @param jsonElement JSON Element
-   * @throws IOException if the JSON Element is invalid with respect to Snapshot
+   * @param prefix prefix of the query string
+   * @return URL query string
    */
-  public static void validateJsonElement(JsonElement jsonElement) throws IOException {
-      if (jsonElement == null) {
-        if (!Snapshot.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in Snapshot is not found in the empty JSON string", Snapshot.openapiRequiredFields.toString()));
-        }
-      }
-
-      Set<Map.Entry<String, JsonElement>> entries = jsonElement.getAsJsonObject().entrySet();
-      // check to see if the JSON string contains additional fields
-      for (Map.Entry<String, JsonElement> entry : entries) {
-        if (!Snapshot.openapiFields.contains(entry.getKey())) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `Snapshot` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
-        }
-      }
-
-      // check to make sure all required properties/fields are present in the JSON string
-      for (String requiredField : Snapshot.openapiRequiredFields) {
-        if (jsonElement.getAsJsonObject().get(requiredField) == null) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field `%s` is not found in the JSON string: %s", requiredField, jsonElement.toString()));
-        }
-      }
-        JsonObject jsonObj = jsonElement.getAsJsonObject();
-      if (!jsonObj.get("id").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("id").toString()));
-      }
-      if (jsonObj.get("entries") != null) {
-        if (!jsonObj.get("entries").isJsonArray()) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `entries` to be an array in the JSON string but got `%s`", jsonObj.get("entries").toString()));
-        }
-        JsonArray jsonArrayentries = jsonObj.getAsJsonArray("entries");
-        // validate the required field `entries` (array)
-        for (int i = 0; i < jsonArrayentries.size(); i++) {
-          SnapshotEntry.validateJsonElement(jsonArrayentries.get(i));
-        }
-      }
-  }
-
-  public static class CustomTypeAdapterFactory implements TypeAdapterFactory {
-    @SuppressWarnings("unchecked")
-    @Override
-    public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-       if (!Snapshot.class.isAssignableFrom(type.getRawType())) {
-         return null; // this class only serializes 'Snapshot' and its subtypes
-       }
-       final TypeAdapter<JsonElement> elementAdapter = gson.getAdapter(JsonElement.class);
-       final TypeAdapter<Snapshot> thisAdapter
-                        = gson.getDelegateAdapter(this, TypeToken.get(Snapshot.class));
-
-       return (TypeAdapter<T>) new TypeAdapter<Snapshot>() {
-           @Override
-           public void write(JsonWriter out, Snapshot value) throws IOException {
-             JsonObject obj = thisAdapter.toJsonTree(value).getAsJsonObject();
-             elementAdapter.write(out, obj);
-           }
-
-           @Override
-           public Snapshot read(JsonReader in) throws IOException {
-             JsonElement jsonElement = elementAdapter.read(in);
-             validateJsonElement(jsonElement);
-             return thisAdapter.fromJsonTree(jsonElement);
-           }
-
-       }.nullSafe();
+  public String toUrlQueryString(String prefix) {
+    String suffix = "";
+    String containerSuffix = "";
+    String containerPrefix = "";
+    if (prefix == null) {
+      // style=form, explode=true, e.g. /pet?name=cat&type=manx
+      prefix = "";
+    } else {
+      // deepObject style e.g. /pet?id[name]=cat&id[type]=manx
+      prefix = prefix + "[";
+      suffix = "]";
+      containerSuffix = "]";
+      containerPrefix = "[";
     }
-  }
 
-  /**
-   * Create an instance of Snapshot given an JSON string
-   *
-   * @param jsonString JSON string
-   * @return An instance of Snapshot
-   * @throws IOException if the JSON string is invalid with respect to Snapshot
-   */
-  public static Snapshot fromJson(String jsonString) throws IOException {
-    return JSON.getGson().fromJson(jsonString, Snapshot.class);
-  }
+    StringJoiner joiner = new StringJoiner("&");
 
-  /**
-   * Convert an instance of Snapshot to an JSON string
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    return JSON.getGson().toJson(this);
+    // add `id` to the URL query string
+    if (getId() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sid%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getId()))));
+    }
+
+    // add `capturedAt` to the URL query string
+    if (getCapturedAt() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%scapturedAt%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCapturedAt()))));
+    }
+
+    // add `entries` to the URL query string
+    if (getEntries() != null) {
+      for (int i = 0; i < getEntries().size(); i++) {
+        if (getEntries().get(i) != null) {
+          joiner.add(getEntries().get(i).toUrlQueryString(String.format(java.util.Locale.ROOT, "%sentries%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
+    return joiner.toString();
   }
 }
 

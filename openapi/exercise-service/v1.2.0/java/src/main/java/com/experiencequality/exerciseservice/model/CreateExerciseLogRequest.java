@@ -13,67 +13,52 @@
 
 package com.experiencequality.exerciseservice.model;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.StringJoiner;
 import java.util.Objects;
+import java.util.Map;
+import java.util.HashMap;
 import com.experiencequality.exerciseservice.model.ExerciseSetRequest;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonParseException;
-import com.google.gson.TypeAdapterFactory;
-import com.google.gson.reflect.TypeToken;
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import com.experiencequality.exerciseservice.invoker.JSON;
-
+import com.experiencequality.exerciseservice.invoker.ApiClient;
 /**
  * CreateExerciseLogRequest
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.26.0")
+@JsonPropertyOrder({
+  CreateExerciseLogRequest.JSON_PROPERTY_EXERCISE_NAME,
+  CreateExerciseLogRequest.JSON_PROPERTY_LOGGED_AT,
+  CreateExerciseLogRequest.JSON_PROPERTY_SETS
+})
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class CreateExerciseLogRequest {
-  public static final String SERIALIZED_NAME_EXERCISE_NAME = "exerciseName";
-  @SerializedName(SERIALIZED_NAME_EXERCISE_NAME)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_EXERCISE_NAME = "exerciseName";
+  
   private String exerciseName;
 
-  public static final String SERIALIZED_NAME_LOGGED_AT = "loggedAt";
-  @SerializedName(SERIALIZED_NAME_LOGGED_AT)
-  @javax.annotation.Nullable
-  private OffsetDateTime loggedAt;
+  public static final String JSON_PROPERTY_LOGGED_AT = "loggedAt";
+  
+  private @Nullable OffsetDateTime loggedAt;
 
-  public static final String SERIALIZED_NAME_SETS = "sets";
-  @SerializedName(SERIALIZED_NAME_SETS)
-  @javax.annotation.Nonnull
+  public static final String JSON_PROPERTY_SETS = "sets";
+  
   private List<ExerciseSetRequest> sets = new ArrayList<>();
 
-  public CreateExerciseLogRequest() {
+  public CreateExerciseLogRequest() { 
   }
 
-  public CreateExerciseLogRequest exerciseName(@javax.annotation.Nonnull String exerciseName) {
+  public CreateExerciseLogRequest exerciseName(String exerciseName) {
     this.exerciseName = exerciseName;
     return this;
   }
@@ -82,17 +67,22 @@ public class CreateExerciseLogRequest {
    * Get exerciseName
    * @return exerciseName
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_EXERCISE_NAME, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getExerciseName() {
     return exerciseName;
   }
 
-  public void setExerciseName(@javax.annotation.Nonnull String exerciseName) {
+
+  @JsonProperty(value = JSON_PROPERTY_EXERCISE_NAME, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setExerciseName(String exerciseName) {
     this.exerciseName = exerciseName;
   }
 
 
-  public CreateExerciseLogRequest loggedAt(@javax.annotation.Nullable OffsetDateTime loggedAt) {
+  public CreateExerciseLogRequest loggedAt(@Nullable OffsetDateTime loggedAt) {
     this.loggedAt = loggedAt;
     return this;
   }
@@ -101,17 +91,22 @@ public class CreateExerciseLogRequest {
    * Optional client-observed workout time. Server uses current time when omitted.
    * @return loggedAt
    */
-  @javax.annotation.Nullable
-  public OffsetDateTime getLoggedAt() {
+  
+  @JsonProperty(value = JSON_PROPERTY_LOGGED_AT, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public @Nullable OffsetDateTime getLoggedAt() {
     return loggedAt;
   }
 
-  public void setLoggedAt(@javax.annotation.Nullable OffsetDateTime loggedAt) {
+
+  @JsonProperty(value = JSON_PROPERTY_LOGGED_AT, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setLoggedAt(@Nullable OffsetDateTime loggedAt) {
     this.loggedAt = loggedAt;
   }
 
 
-  public CreateExerciseLogRequest sets(@javax.annotation.Nonnull List<ExerciseSetRequest> sets) {
+  public CreateExerciseLogRequest sets(List<ExerciseSetRequest> sets) {
     this.sets = sets;
     return this;
   }
@@ -128,17 +123,24 @@ public class CreateExerciseLogRequest {
    * Get sets
    * @return sets
    */
-  @javax.annotation.Nonnull
+  
+  @JsonProperty(value = JSON_PROPERTY_SETS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<ExerciseSetRequest> getSets() {
     return sets;
   }
 
-  public void setSets(@javax.annotation.Nonnull List<ExerciseSetRequest> sets) {
+
+  @JsonProperty(value = JSON_PROPERTY_SETS, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSets(List<ExerciseSetRequest> sets) {
     this.sets = sets;
   }
 
 
-
+  /**
+   * Return true if this CreateExerciseLogRequest object is equal to o.
+   */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -177,108 +179,59 @@ public class CreateExerciseLogRequest {
     return o == null ? "null" : o.toString().replace("\n", "\n    ");
   }
 
-
-  public static HashSet<String> openapiFields;
-  public static HashSet<String> openapiRequiredFields;
-
-  static {
-    // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("exerciseName", "loggedAt", "sets"));
-
-    // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("exerciseName", "sets"));
+  /**
+   * Convert the instance into URL query string.
+   *
+   * @return URL query string
+   */
+  public String toUrlQueryString() {
+    return toUrlQueryString(null);
   }
 
   /**
-   * Validates the JSON Element and throws an exception if issues found
+   * Convert the instance into URL query string.
    *
-   * @param jsonElement JSON Element
-   * @throws IOException if the JSON Element is invalid with respect to CreateExerciseLogRequest
+   * @param prefix prefix of the query string
+   * @return URL query string
    */
-  public static void validateJsonElement(JsonElement jsonElement) throws IOException {
-      if (jsonElement == null) {
-        if (!CreateExerciseLogRequest.openapiRequiredFields.isEmpty()) { // has required fields but JSON element is null
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in CreateExerciseLogRequest is not found in the empty JSON string", CreateExerciseLogRequest.openapiRequiredFields.toString()));
-        }
-      }
-
-      Set<Map.Entry<String, JsonElement>> entries = jsonElement.getAsJsonObject().entrySet();
-      // check to see if the JSON string contains additional fields
-      for (Map.Entry<String, JsonElement> entry : entries) {
-        if (!CreateExerciseLogRequest.openapiFields.contains(entry.getKey())) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The field `%s` in the JSON string is not defined in the `CreateExerciseLogRequest` properties. JSON: %s", entry.getKey(), jsonElement.toString()));
-        }
-      }
-
-      // check to make sure all required properties/fields are present in the JSON string
-      for (String requiredField : CreateExerciseLogRequest.openapiRequiredFields) {
-        if (jsonElement.getAsJsonObject().get(requiredField) == null) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field `%s` is not found in the JSON string: %s", requiredField, jsonElement.toString()));
-        }
-      }
-        JsonObject jsonObj = jsonElement.getAsJsonObject();
-      if (!jsonObj.get("exerciseName").isJsonPrimitive()) {
-        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `exerciseName` to be a primitive type in the JSON string but got `%s`", jsonObj.get("exerciseName").toString()));
-      }
-      if (jsonObj.get("sets") != null) {
-        if (!jsonObj.get("sets").isJsonArray()) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `sets` to be an array in the JSON string but got `%s`", jsonObj.get("sets").toString()));
-        }
-        JsonArray jsonArraysets = jsonObj.getAsJsonArray("sets");
-        // validate the required field `sets` (array)
-        for (int i = 0; i < jsonArraysets.size(); i++) {
-          ExerciseSetRequest.validateJsonElement(jsonArraysets.get(i));
-        }
-      }
-  }
-
-  public static class CustomTypeAdapterFactory implements TypeAdapterFactory {
-    @SuppressWarnings("unchecked")
-    @Override
-    public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> type) {
-       if (!CreateExerciseLogRequest.class.isAssignableFrom(type.getRawType())) {
-         return null; // this class only serializes 'CreateExerciseLogRequest' and its subtypes
-       }
-       final TypeAdapter<JsonElement> elementAdapter = gson.getAdapter(JsonElement.class);
-       final TypeAdapter<CreateExerciseLogRequest> thisAdapter
-                        = gson.getDelegateAdapter(this, TypeToken.get(CreateExerciseLogRequest.class));
-
-       return (TypeAdapter<T>) new TypeAdapter<CreateExerciseLogRequest>() {
-           @Override
-           public void write(JsonWriter out, CreateExerciseLogRequest value) throws IOException {
-             JsonObject obj = thisAdapter.toJsonTree(value).getAsJsonObject();
-             elementAdapter.write(out, obj);
-           }
-
-           @Override
-           public CreateExerciseLogRequest read(JsonReader in) throws IOException {
-             JsonElement jsonElement = elementAdapter.read(in);
-             validateJsonElement(jsonElement);
-             return thisAdapter.fromJsonTree(jsonElement);
-           }
-
-       }.nullSafe();
+  public String toUrlQueryString(String prefix) {
+    String suffix = "";
+    String containerSuffix = "";
+    String containerPrefix = "";
+    if (prefix == null) {
+      // style=form, explode=true, e.g. /pet?name=cat&type=manx
+      prefix = "";
+    } else {
+      // deepObject style e.g. /pet?id[name]=cat&id[type]=manx
+      prefix = prefix + "[";
+      suffix = "]";
+      containerSuffix = "]";
+      containerPrefix = "[";
     }
-  }
 
-  /**
-   * Create an instance of CreateExerciseLogRequest given an JSON string
-   *
-   * @param jsonString JSON string
-   * @return An instance of CreateExerciseLogRequest
-   * @throws IOException if the JSON string is invalid with respect to CreateExerciseLogRequest
-   */
-  public static CreateExerciseLogRequest fromJson(String jsonString) throws IOException {
-    return JSON.getGson().fromJson(jsonString, CreateExerciseLogRequest.class);
-  }
+    StringJoiner joiner = new StringJoiner("&");
 
-  /**
-   * Convert an instance of CreateExerciseLogRequest to an JSON string
-   *
-   * @return JSON string
-   */
-  public String toJson() {
-    return JSON.getGson().toJson(this);
+    // add `exerciseName` to the URL query string
+    if (getExerciseName() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sexerciseName%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getExerciseName()))));
+    }
+
+    // add `loggedAt` to the URL query string
+    if (getLoggedAt() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sloggedAt%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLoggedAt()))));
+    }
+
+    // add `sets` to the URL query string
+    if (getSets() != null) {
+      for (int i = 0; i < getSets().size(); i++) {
+        if (getSets().get(i) != null) {
+          joiner.add(getSets().get(i).toUrlQueryString(String.format(java.util.Locale.ROOT, "%ssets%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
+    return joiner.toString();
   }
 }
 

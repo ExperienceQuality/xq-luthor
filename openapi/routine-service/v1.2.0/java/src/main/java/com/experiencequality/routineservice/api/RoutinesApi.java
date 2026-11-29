@@ -10,23 +10,15 @@
  * Do not edit the class manually.
  */
 
-
 package com.experiencequality.routineservice.api;
 
-import com.experiencequality.routineservice.invoker.ApiCallback;
 import com.experiencequality.routineservice.invoker.ApiClient;
 import com.experiencequality.routineservice.invoker.ApiException;
 import com.experiencequality.routineservice.invoker.ApiResponse;
 import com.experiencequality.routineservice.invoker.Configuration;
 import com.experiencequality.routineservice.invoker.Pair;
-import com.experiencequality.routineservice.invoker.ProgressRequestBody;
-import com.experiencequality.routineservice.invoker.ProgressResponseBody;
 
-import com.google.gson.reflect.TypeToken;
-
-import java.io.IOException;
-
-
+import org.jspecify.annotations.Nullable;
 import com.experiencequality.routineservice.model.Problem;
 import com.experiencequality.routineservice.model.Routine;
 import com.experiencequality.routineservice.model.RoutineCreate;
@@ -34,794 +26,786 @@ import com.experiencequality.routineservice.model.RoutinePage;
 import com.experiencequality.routineservice.model.RoutinePatch;
 import java.util.UUID;
 
-import java.lang.reflect.Type;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.InputStream;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.http.HttpRequest;
+import java.nio.channels.Channels;
+import java.nio.channels.Pipe;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.StringJoiner;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
 
+@jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0")
 public class RoutinesApi {
-    private ApiClient localVarApiClient;
-    private int localHostIndex;
-    private String localCustomBaseUrl;
-
-    public RoutinesApi() {
-        this(Configuration.getDefaultApiClient());
-    }
-
-    public RoutinesApi(ApiClient apiClient) {
-        this.localVarApiClient = apiClient;
-    }
-
-    public ApiClient getApiClient() {
-        return localVarApiClient;
-    }
-
-    public void setApiClient(ApiClient apiClient) {
-        this.localVarApiClient = apiClient;
-    }
-
-    public int getHostIndex() {
-        return localHostIndex;
-    }
-
-    public void setHostIndex(int hostIndex) {
-        this.localHostIndex = hostIndex;
-    }
-
-    public String getCustomBaseUrl() {
-        return localCustomBaseUrl;
-    }
-
-    public void setCustomBaseUrl(String customBaseUrl) {
-        this.localCustomBaseUrl = customBaseUrl;
-    }
-
+  /**
+   * Utility class for extending HttpRequest.Builder functionality.
+   */
+  private static class HttpRequestBuilderExtensions {
     /**
-     * Build call for archiveRoutine
-     * @param ifMatch  (required)
-     * @param routineId  (required)
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 204 </td><td> Routine archived; children are retained. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 412 </td><td> If-Match does not match the current routine version. </td><td>  -  </td></tr>
-        <tr><td> 428 </td><td> Required If-Match header is missing. </td><td>  -  </td></tr>
-     </table>
+     * Adds additional headers to the provided HttpRequest.Builder. Useful for adding method/endpoint specific headers.
+     *
+     * @param builder the HttpRequest.Builder to which headers will be added
+     * @param headers a map of header names and values to add; may be null
+     * @return the same HttpRequest.Builder instance with the additional headers set
      */
-    public okhttp3.Call archiveRoutineCall(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull UUID routineId, final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
-
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
+    static HttpRequest.Builder withAdditionalHeaders(HttpRequest.Builder builder, Map<String, String> headers) {
+        if (headers != null) {
+            for (Map.Entry<String, String> entry : headers.entrySet()) {
+                builder.header(entry.getKey(), entry.getValue());
+            }
         }
+        return builder;
+    }
+  }
+  private final HttpClient memberVarHttpClient;
+  private final ObjectMapper memberVarObjectMapper;
+  private final String memberVarBaseUri;
+  private final Consumer<HttpRequest.Builder> memberVarInterceptor;
+  private final Duration memberVarReadTimeout;
+  private final Consumer<HttpResponse<InputStream>> memberVarResponseInterceptor;
+  private final Consumer<HttpResponse<InputStream>> memberVarAsyncResponseInterceptor;
 
-        Object localVarPostBody = null;
+  public RoutinesApi() {
+    this(Configuration.getDefaultApiClient());
+  }
 
-        // create path and map variables
-        String localVarPath = "/api/v1/routines/{routineId}"
-            .replace("{" + "routineId" + "}", localVarApiClient.escapeString(routineId.toString()));
+  public RoutinesApi(ApiClient apiClient) {
+    memberVarHttpClient = apiClient.getHttpClient();
+    memberVarObjectMapper = apiClient.getObjectMapper();
+    memberVarBaseUri = apiClient.getBaseUri();
+    memberVarInterceptor = apiClient.getRequestInterceptor();
+    memberVarReadTimeout = apiClient.getReadTimeout();
+    memberVarResponseInterceptor = apiClient.getResponseInterceptor();
+    memberVarAsyncResponseInterceptor = apiClient.getAsyncResponseInterceptor();
+  }
 
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
 
-        final String[] localVarAccepts = {
-            "application/problem+json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
+  protected ApiException getApiException(String operationId, HttpResponse<InputStream> response) throws IOException {
+    InputStream responseBody = ApiClient.getResponseBody(response);
+    String body = null;
+    try {
+      body = responseBody == null ? null : new String(responseBody.readAllBytes());
+    } finally {
+      if (responseBody != null) {
+        responseBody.close();
+      }
+    }
+    String message = formatExceptionMessage(operationId, response.statusCode(), body);
+    return new ApiException(response.statusCode(), message, response.headers(), body);
+  }
+
+  private String formatExceptionMessage(String operationId, int statusCode, String body) {
+    if (body == null || body.isEmpty()) {
+      body = "[no body]";
+    }
+    return operationId + " call failed with: " + statusCode + " - " + body;
+  }
+
+  /**
+   * Download file from the given response.
+   *
+   * @param response Response
+   * @return File
+   * @throws ApiException If fail to read file content from response and write to disk
+   */
+  public File downloadFileFromResponse(HttpResponse<InputStream> response, InputStream responseBody) throws ApiException {
+    if (responseBody == null) {
+      throw new ApiException(new IOException("Response body is empty"));
+    }
+    try {
+      File file = prepareDownloadFile(response);
+      java.nio.file.Files.copy(responseBody, file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+      return file;
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+  }
+
+  /**
+   * <p>Prepare the file for download from the response.</p>
+   *
+   * @param response a {@link java.net.http.HttpResponse} object.
+   * @return a {@link java.io.File} object.
+   * @throws java.io.IOException if any.
+   */
+  private File prepareDownloadFile(HttpResponse<InputStream> response) throws IOException {
+    String filename = null;
+    java.util.Optional<String> contentDisposition = response.headers().firstValue("Content-Disposition");
+    if (contentDisposition.isPresent() && !"".equals(contentDisposition.get())) {
+      // Get filename from the Content-Disposition header.
+      java.util.regex.Pattern pattern = java.util.regex.Pattern.compile("filename=['\"]?([^'\"\\s]+)['\"]?");
+      java.util.regex.Matcher matcher = pattern.matcher(contentDisposition.get());
+      if (matcher.find())
+        filename = matcher.group(1);
+    }
+    File file = null;
+    if (filename != null) {
+      java.nio.file.Path tempDir = java.nio.file.Files.createTempDirectory("swagger-gen-native");
+      java.nio.file.Path filePath = java.nio.file.Files.createFile(tempDir.resolve(filename));
+      file = filePath.toFile();
+      tempDir.toFile().deleteOnExit();   // best effort cleanup
+      file.deleteOnExit(); // best effort cleanup
+    } else {
+      file = java.nio.file.Files.createTempFile("download-", "").toFile();
+      file.deleteOnExit(); // best effort cleanup
+    }
+    return file;
+  }
+
+  /**
+   * 
+   * 
+   * @param ifMatch  (required)
+   * @param routineId  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void archiveRoutine(String ifMatch, UUID routineId) throws ApiException {
+    archiveRoutine(ifMatch, routineId, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param ifMatch  (required)
+   * @param routineId  (required)
+   * @param headers Optional headers to include in the request
+   * @throws ApiException if fails to make API call
+   */
+  public void archiveRoutine(String ifMatch, UUID routineId, Map<String, String> headers) throws ApiException {
+    archiveRoutineWithHttpInfo(ifMatch, routineId, headers);
+  }
+
+  /**
+   * 
+   * 
+   * @param ifMatch  (required)
+   * @param routineId  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> archiveRoutineWithHttpInfo(String ifMatch, UUID routineId) throws ApiException {
+    return archiveRoutineWithHttpInfo(ifMatch, routineId, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param ifMatch  (required)
+   * @param routineId  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> archiveRoutineWithHttpInfo(String ifMatch, UUID routineId, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = archiveRoutineRequestBuilder(ifMatch, routineId, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("archiveRoutine", localVarResponse);
         }
-
-        final String[] localVarContentTypes = {
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody != null) {
+          localVarResponseBody.readAllBytes();
         }
-
-        if (ifMatch != null) {
-            localVarHeaderParams.put("If-Match", localVarApiClient.parameterToString(ifMatch));
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
         }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
 
-
-        String[] localVarAuthNames = new String[] { "bearerAuth" };
-        return localVarApiClient.buildCall(basePath, localVarPath, "DELETE", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+  private HttpRequest.Builder archiveRoutineRequestBuilder(String ifMatch, UUID routineId, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'ifMatch' is set
+    if (ifMatch == null) {
+      throw new ApiException(400, "Missing the required parameter 'ifMatch' when calling archiveRoutine");
+    }
+    // verify the required parameter 'routineId' is set
+    if (routineId == null) {
+      throw new ApiException(400, "Missing the required parameter 'routineId' when calling archiveRoutine");
     }
 
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call archiveRoutineValidateBeforeCall(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull UUID routineId, final ApiCallback _callback) throws ApiException {
-        // verify the required parameter 'ifMatch' is set
-        if (ifMatch == null) {
-            throw new ApiException("Missing the required parameter 'ifMatch' when calling archiveRoutine(Async)");
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/routines/{routineId}"
+        .replace("{routineId}", ApiClient.urlEncode(routineId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    if (ifMatch != null) {
+      localVarRequestBuilder.header("If-Match", ifMatch.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/problem+json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * 
+   * 
+   * @param routineCreate  (required)
+   * @return Routine
+   * @throws ApiException if fails to make API call
+   */
+  public Routine createRoutine(RoutineCreate routineCreate) throws ApiException {
+    return createRoutine(routineCreate, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param routineCreate  (required)
+   * @param headers Optional headers to include in the request
+   * @return Routine
+   * @throws ApiException if fails to make API call
+   */
+  public Routine createRoutine(RoutineCreate routineCreate, Map<String, String> headers) throws ApiException {
+    ApiResponse<Routine> localVarResponse = createRoutineWithHttpInfo(routineCreate, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * 
+   * 
+   * @param routineCreate  (required)
+   * @return ApiResponse&lt;Routine&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Routine> createRoutineWithHttpInfo(RoutineCreate routineCreate) throws ApiException {
+    return createRoutineWithHttpInfo(routineCreate, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param routineCreate  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Routine&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Routine> createRoutineWithHttpInfo(RoutineCreate routineCreate, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createRoutineRequestBuilder(routineCreate, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createRoutine", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<Routine>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
         }
 
-        // verify the required parameter 'routineId' is set
-        if (routineId == null) {
-            throw new ApiException("Missing the required parameter 'routineId' when calling archiveRoutine(Async)");
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        Routine responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Routine>() {});
+        
+
+        return new ApiResponse<Routine>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException | JacksonException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createRoutineRequestBuilder(RoutineCreate routineCreate, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'routineCreate' is set
+    if (routineCreate == null) {
+      throw new ApiException(400, "Missing the required parameter 'routineCreate' when calling createRoutine");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/routines";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(routineCreate);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (JacksonException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * 
+   * 
+   * @param routineId  (required)
+   * @return Routine
+   * @throws ApiException if fails to make API call
+   */
+  public Routine getRoutine(UUID routineId) throws ApiException {
+    return getRoutine(routineId, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param routineId  (required)
+   * @param headers Optional headers to include in the request
+   * @return Routine
+   * @throws ApiException if fails to make API call
+   */
+  public Routine getRoutine(UUID routineId, Map<String, String> headers) throws ApiException {
+    ApiResponse<Routine> localVarResponse = getRoutineWithHttpInfo(routineId, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * 
+   * 
+   * @param routineId  (required)
+   * @return ApiResponse&lt;Routine&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Routine> getRoutineWithHttpInfo(UUID routineId) throws ApiException {
+    return getRoutineWithHttpInfo(routineId, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param routineId  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Routine&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Routine> getRoutineWithHttpInfo(UUID routineId, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRoutineRequestBuilder(routineId, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getRoutine", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<Routine>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
         }
 
-        return archiveRoutineCall(ifMatch, routineId, _callback);
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        Routine responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Routine>() {});
+        
 
+        return new ApiResponse<Routine>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException | JacksonException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getRoutineRequestBuilder(UUID routineId, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'routineId' is set
+    if (routineId == null) {
+      throw new ApiException(400, "Missing the required parameter 'routineId' when calling getRoutine");
     }
 
-    /**
-     * 
-     * 
-     * @param ifMatch  (required)
-     * @param routineId  (required)
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 204 </td><td> Routine archived; children are retained. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 412 </td><td> If-Match does not match the current routine version. </td><td>  -  </td></tr>
-        <tr><td> 428 </td><td> Required If-Match header is missing. </td><td>  -  </td></tr>
-     </table>
-     */
-    public void archiveRoutine(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull UUID routineId) throws ApiException {
-        archiveRoutineWithHttpInfo(ifMatch, routineId);
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/routines/{routineId}"
+        .replace("{routineId}", ApiClient.urlEncode(routineId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
-
-    /**
-     * 
-     * 
-     * @param ifMatch  (required)
-     * @param routineId  (required)
-     * @return ApiResponse&lt;Void&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 204 </td><td> Routine archived; children are retained. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 412 </td><td> If-Match does not match the current routine version. </td><td>  -  </td></tr>
-        <tr><td> 428 </td><td> Required If-Match header is missing. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<Void> archiveRoutineWithHttpInfo(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull UUID routineId) throws ApiException {
-        okhttp3.Call localVarCall = archiveRoutineValidateBeforeCall(ifMatch, routineId, null);
-        return localVarApiClient.execute(localVarCall);
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
     }
+    return localVarRequestBuilder;
+  }
 
-    /**
-     *  (asynchronously)
-     * 
-     * @param ifMatch  (required)
-     * @param routineId  (required)
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 204 </td><td> Routine archived; children are retained. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 412 </td><td> If-Match does not match the current routine version. </td><td>  -  </td></tr>
-        <tr><td> 428 </td><td> Required If-Match header is missing. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call archiveRoutineAsync(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull UUID routineId, final ApiCallback<Void> _callback) throws ApiException {
+  /**
+   * 
+   * 
+   * @param limit  (optional, default to 20)
+   * @param cursor  (optional)
+   * @param includeArchived  (optional, default to false)
+   * @return RoutinePage
+   * @throws ApiException if fails to make API call
+   */
+  public RoutinePage listRoutines(@Nullable Integer limit, @Nullable String cursor, @Nullable Boolean includeArchived) throws ApiException {
+    return listRoutines(limit, cursor, includeArchived, null);
+  }
 
-        okhttp3.Call localVarCall = archiveRoutineValidateBeforeCall(ifMatch, routineId, _callback);
-        localVarApiClient.executeAsync(localVarCall, _callback);
-        return localVarCall;
-    }
-    /**
-     * Build call for createRoutine
-     * @param routineCreate  (required)
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td> Routine created. </td><td>  * Location -  <br>  * ETag -  <br>  </td></tr>
-        <tr><td> 400 </td><td> Request validation failed. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call createRoutineCall(@javax.annotation.Nonnull RoutineCreate routineCreate, final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
+  /**
+   * 
+   * 
+   * @param limit  (optional, default to 20)
+   * @param cursor  (optional)
+   * @param includeArchived  (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return RoutinePage
+   * @throws ApiException if fails to make API call
+   */
+  public RoutinePage listRoutines(@Nullable Integer limit, @Nullable String cursor, @Nullable Boolean includeArchived, Map<String, String> headers) throws ApiException {
+    ApiResponse<RoutinePage> localVarResponse = listRoutinesWithHttpInfo(limit, cursor, includeArchived, headers);
+    return localVarResponse.getData();
+  }
 
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
+  /**
+   * 
+   * 
+   * @param limit  (optional, default to 20)
+   * @param cursor  (optional)
+   * @param includeArchived  (optional, default to false)
+   * @return ApiResponse&lt;RoutinePage&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RoutinePage> listRoutinesWithHttpInfo(@Nullable Integer limit, @Nullable String cursor, @Nullable Boolean includeArchived) throws ApiException {
+    return listRoutinesWithHttpInfo(limit, cursor, includeArchived, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param limit  (optional, default to 20)
+   * @param cursor  (optional)
+   * @param includeArchived  (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;RoutinePage&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RoutinePage> listRoutinesWithHttpInfo(@Nullable Integer limit, @Nullable String cursor, @Nullable Boolean includeArchived, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listRoutinesRequestBuilder(limit, cursor, includeArchived, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listRoutines", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<RoutinePage>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
         }
 
-        Object localVarPostBody = routineCreate;
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        RoutinePage responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RoutinePage>() {});
+        
 
-        // create path and map variables
-        String localVarPath = "/api/v1/routines";
-
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
-
-        final String[] localVarAccepts = {
-            "application/json",
-            "application/problem+json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
+        return new ApiResponse<RoutinePage>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
         }
+      }
+    } catch (IOException | JacksonException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
 
-        final String[] localVarContentTypes = {
-            "application/json"
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
-        }
+  private HttpRequest.Builder listRoutinesRequestBuilder(@Nullable Integer limit, @Nullable String cursor, @Nullable Boolean includeArchived, Map<String, String> headers) throws ApiException {
 
-        String[] localVarAuthNames = new String[] { "bearerAuth" };
-        return localVarApiClient.buildCall(basePath, localVarPath, "POST", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/api/v1/routines";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "limit";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+    localVarQueryParameterBaseName = "cursor";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
+    localVarQueryParameterBaseName = "includeArchived";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("includeArchived", includeArchived));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
     }
 
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call createRoutineValidateBeforeCall(@javax.annotation.Nonnull RoutineCreate routineCreate, final ApiCallback _callback) throws ApiException {
-        // verify the required parameter 'routineCreate' is set
-        if (routineCreate == null) {
-            throw new ApiException("Missing the required parameter 'routineCreate' when calling createRoutine(Async)");
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * 
+   * 
+   * @param ifMatch  (required)
+   * @param routineId  (required)
+   * @param routinePatch  (required)
+   * @return Routine
+   * @throws ApiException if fails to make API call
+   */
+  public Routine updateRoutine(String ifMatch, UUID routineId, RoutinePatch routinePatch) throws ApiException {
+    return updateRoutine(ifMatch, routineId, routinePatch, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param ifMatch  (required)
+   * @param routineId  (required)
+   * @param routinePatch  (required)
+   * @param headers Optional headers to include in the request
+   * @return Routine
+   * @throws ApiException if fails to make API call
+   */
+  public Routine updateRoutine(String ifMatch, UUID routineId, RoutinePatch routinePatch, Map<String, String> headers) throws ApiException {
+    ApiResponse<Routine> localVarResponse = updateRoutineWithHttpInfo(ifMatch, routineId, routinePatch, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * 
+   * 
+   * @param ifMatch  (required)
+   * @param routineId  (required)
+   * @param routinePatch  (required)
+   * @return ApiResponse&lt;Routine&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Routine> updateRoutineWithHttpInfo(String ifMatch, UUID routineId, RoutinePatch routinePatch) throws ApiException {
+    return updateRoutineWithHttpInfo(ifMatch, routineId, routinePatch, null);
+  }
+
+  /**
+   * 
+   * 
+   * @param ifMatch  (required)
+   * @param routineId  (required)
+   * @param routinePatch  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Routine&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Routine> updateRoutineWithHttpInfo(String ifMatch, UUID routineId, RoutinePatch routinePatch, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = updateRoutineRequestBuilder(ifMatch, routineId, routinePatch, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("updateRoutine", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<Routine>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
         }
 
-        return createRoutineCall(routineCreate, _callback);
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        Routine responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Routine>() {});
+        
 
-    }
-
-    /**
-     * 
-     * 
-     * @param routineCreate  (required)
-     * @return Routine
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td> Routine created. </td><td>  * Location -  <br>  * ETag -  <br>  </td></tr>
-        <tr><td> 400 </td><td> Request validation failed. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public Routine createRoutine(@javax.annotation.Nonnull RoutineCreate routineCreate) throws ApiException {
-        ApiResponse<Routine> localVarResp = createRoutineWithHttpInfo(routineCreate);
-        return localVarResp.getData();
-    }
-
-    /**
-     * 
-     * 
-     * @param routineCreate  (required)
-     * @return ApiResponse&lt;Routine&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td> Routine created. </td><td>  * Location -  <br>  * ETag -  <br>  </td></tr>
-        <tr><td> 400 </td><td> Request validation failed. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<Routine> createRoutineWithHttpInfo(@javax.annotation.Nonnull RoutineCreate routineCreate) throws ApiException {
-        okhttp3.Call localVarCall = createRoutineValidateBeforeCall(routineCreate, null);
-        Type localVarReturnType = new TypeToken<Routine>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
-    }
-
-    /**
-     *  (asynchronously)
-     * 
-     * @param routineCreate  (required)
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 201 </td><td> Routine created. </td><td>  * Location -  <br>  * ETag -  <br>  </td></tr>
-        <tr><td> 400 </td><td> Request validation failed. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call createRoutineAsync(@javax.annotation.Nonnull RoutineCreate routineCreate, final ApiCallback<Routine> _callback) throws ApiException {
-
-        okhttp3.Call localVarCall = createRoutineValidateBeforeCall(routineCreate, _callback);
-        Type localVarReturnType = new TypeToken<Routine>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
-        return localVarCall;
-    }
-    /**
-     * Build call for getRoutine
-     * @param routineId  (required)
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Routine details. </td><td>  * ETag -  <br>  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call getRoutineCall(@javax.annotation.Nonnull UUID routineId, final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
-
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
+        return new ApiResponse<Routine>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
         }
+      }
+    } catch (IOException | JacksonException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
 
-        Object localVarPostBody = null;
-
-        // create path and map variables
-        String localVarPath = "/api/v1/routines/{routineId}"
-            .replace("{" + "routineId" + "}", localVarApiClient.escapeString(routineId.toString()));
-
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
-
-        final String[] localVarAccepts = {
-            "application/json",
-            "application/problem+json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
-        }
-
-        final String[] localVarContentTypes = {
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
-        }
-
-        String[] localVarAuthNames = new String[] { "bearerAuth" };
-        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+  private HttpRequest.Builder updateRoutineRequestBuilder(String ifMatch, UUID routineId, RoutinePatch routinePatch, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'ifMatch' is set
+    if (ifMatch == null) {
+      throw new ApiException(400, "Missing the required parameter 'ifMatch' when calling updateRoutine");
+    }
+    // verify the required parameter 'routineId' is set
+    if (routineId == null) {
+      throw new ApiException(400, "Missing the required parameter 'routineId' when calling updateRoutine");
+    }
+    // verify the required parameter 'routinePatch' is set
+    if (routinePatch == null) {
+      throw new ApiException(400, "Missing the required parameter 'routinePatch' when calling updateRoutine");
     }
 
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call getRoutineValidateBeforeCall(@javax.annotation.Nonnull UUID routineId, final ApiCallback _callback) throws ApiException {
-        // verify the required parameter 'routineId' is set
-        if (routineId == null) {
-            throw new ApiException("Missing the required parameter 'routineId' when calling getRoutine(Async)");
-        }
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-        return getRoutineCall(routineId, _callback);
+    String localVarPath = "/api/v1/routines/{routineId}"
+        .replace("{routineId}", ApiClient.urlEncode(routineId.toString()));
 
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    if (ifMatch != null) {
+      localVarRequestBuilder.header("If-Match", ifMatch.toString());
     }
+    localVarRequestBuilder.header("Content-Type", "application/merge-patch+json");
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
 
-    /**
-     * 
-     * 
-     * @param routineId  (required)
-     * @return Routine
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Routine details. </td><td>  * ETag -  <br>  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public Routine getRoutine(@javax.annotation.Nonnull UUID routineId) throws ApiException {
-        ApiResponse<Routine> localVarResp = getRoutineWithHttpInfo(routineId);
-        return localVarResp.getData();
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(routinePatch);
+      localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (JacksonException e) {
+      throw new ApiException(e);
     }
-
-    /**
-     * 
-     * 
-     * @param routineId  (required)
-     * @return ApiResponse&lt;Routine&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Routine details. </td><td>  * ETag -  <br>  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<Routine> getRoutineWithHttpInfo(@javax.annotation.Nonnull UUID routineId) throws ApiException {
-        okhttp3.Call localVarCall = getRoutineValidateBeforeCall(routineId, null);
-        Type localVarReturnType = new TypeToken<Routine>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
-
-    /**
-     *  (asynchronously)
-     * 
-     * @param routineId  (required)
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Routine details. </td><td>  * ETag -  <br>  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call getRoutineAsync(@javax.annotation.Nonnull UUID routineId, final ApiCallback<Routine> _callback) throws ApiException {
-
-        okhttp3.Call localVarCall = getRoutineValidateBeforeCall(routineId, _callback);
-        Type localVarReturnType = new TypeToken<Routine>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
-        return localVarCall;
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
     }
-    /**
-     * Build call for listRoutines
-     * @param limit  (optional, default to 20)
-     * @param cursor  (optional)
-     * @param includeArchived  (optional, default to false)
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Page of routines owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 400 </td><td> Request validation failed. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call listRoutinesCall(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, @javax.annotation.Nullable Boolean includeArchived, final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
+    return localVarRequestBuilder;
+  }
 
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
-        }
-
-        Object localVarPostBody = null;
-
-        // create path and map variables
-        String localVarPath = "/api/v1/routines";
-
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
-
-        if (limit != null) {
-            localVarQueryParams.addAll(localVarApiClient.parameterToPair("limit", limit));
-        }
-
-        if (cursor != null) {
-            localVarQueryParams.addAll(localVarApiClient.parameterToPair("cursor", cursor));
-        }
-
-        if (includeArchived != null) {
-            localVarQueryParams.addAll(localVarApiClient.parameterToPair("includeArchived", includeArchived));
-        }
-
-        final String[] localVarAccepts = {
-            "application/json",
-            "application/problem+json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
-        }
-
-        final String[] localVarContentTypes = {
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
-        }
-
-        String[] localVarAuthNames = new String[] { "bearerAuth" };
-        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
-    }
-
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call listRoutinesValidateBeforeCall(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, @javax.annotation.Nullable Boolean includeArchived, final ApiCallback _callback) throws ApiException {
-        return listRoutinesCall(limit, cursor, includeArchived, _callback);
-
-    }
-
-    /**
-     * 
-     * 
-     * @param limit  (optional, default to 20)
-     * @param cursor  (optional)
-     * @param includeArchived  (optional, default to false)
-     * @return RoutinePage
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Page of routines owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 400 </td><td> Request validation failed. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public RoutinePage listRoutines(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, @javax.annotation.Nullable Boolean includeArchived) throws ApiException {
-        ApiResponse<RoutinePage> localVarResp = listRoutinesWithHttpInfo(limit, cursor, includeArchived);
-        return localVarResp.getData();
-    }
-
-    /**
-     * 
-     * 
-     * @param limit  (optional, default to 20)
-     * @param cursor  (optional)
-     * @param includeArchived  (optional, default to false)
-     * @return ApiResponse&lt;RoutinePage&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Page of routines owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 400 </td><td> Request validation failed. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<RoutinePage> listRoutinesWithHttpInfo(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, @javax.annotation.Nullable Boolean includeArchived) throws ApiException {
-        okhttp3.Call localVarCall = listRoutinesValidateBeforeCall(limit, cursor, includeArchived, null);
-        Type localVarReturnType = new TypeToken<RoutinePage>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
-    }
-
-    /**
-     *  (asynchronously)
-     * 
-     * @param limit  (optional, default to 20)
-     * @param cursor  (optional)
-     * @param includeArchived  (optional, default to false)
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Page of routines owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 400 </td><td> Request validation failed. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call listRoutinesAsync(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, @javax.annotation.Nullable Boolean includeArchived, final ApiCallback<RoutinePage> _callback) throws ApiException {
-
-        okhttp3.Call localVarCall = listRoutinesValidateBeforeCall(limit, cursor, includeArchived, _callback);
-        Type localVarReturnType = new TypeToken<RoutinePage>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
-        return localVarCall;
-    }
-    /**
-     * Build call for updateRoutine
-     * @param ifMatch  (required)
-     * @param routineId  (required)
-     * @param routinePatch  (required)
-     * @param _callback Callback for upload/download progress
-     * @return Call to execute
-     * @throws ApiException If fail to serialize the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Routine updated. </td><td>  * ETag -  <br>  </td></tr>
-        <tr><td> 400 </td><td> Request validation failed. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 412 </td><td> If-Match does not match the current routine version. </td><td>  -  </td></tr>
-        <tr><td> 428 </td><td> Required If-Match header is missing. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call updateRoutineCall(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull UUID routineId, @javax.annotation.Nonnull RoutinePatch routinePatch, final ApiCallback _callback) throws ApiException {
-        String basePath = null;
-        // Operation Servers
-        String[] localBasePaths = new String[] {  };
-
-        // Determine Base Path to Use
-        if (localCustomBaseUrl != null){
-            basePath = localCustomBaseUrl;
-        } else if ( localBasePaths.length > 0 ) {
-            basePath = localBasePaths[localHostIndex];
-        } else {
-            basePath = null;
-        }
-
-        Object localVarPostBody = routinePatch;
-
-        // create path and map variables
-        String localVarPath = "/api/v1/routines/{routineId}"
-            .replace("{" + "routineId" + "}", localVarApiClient.escapeString(routineId.toString()));
-
-        List<Pair> localVarQueryParams = new ArrayList<Pair>();
-        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
-        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
-        Map<String, String> localVarCookieParams = new HashMap<String, String>();
-        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
-
-        final String[] localVarAccepts = {
-            "application/json",
-            "application/problem+json"
-        };
-        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
-        if (localVarAccept != null) {
-            localVarHeaderParams.put("Accept", localVarAccept);
-        }
-
-        final String[] localVarContentTypes = {
-            "application/merge-patch+json"
-        };
-        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
-        if (localVarContentType != null) {
-            localVarHeaderParams.put("Content-Type", localVarContentType);
-        }
-
-        if (ifMatch != null) {
-            localVarHeaderParams.put("If-Match", localVarApiClient.parameterToString(ifMatch));
-        }
-
-
-        String[] localVarAuthNames = new String[] { "bearerAuth" };
-        return localVarApiClient.buildCall(basePath, localVarPath, "PATCH", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
-    }
-
-    @SuppressWarnings("rawtypes")
-    private okhttp3.Call updateRoutineValidateBeforeCall(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull UUID routineId, @javax.annotation.Nonnull RoutinePatch routinePatch, final ApiCallback _callback) throws ApiException {
-        // verify the required parameter 'ifMatch' is set
-        if (ifMatch == null) {
-            throw new ApiException("Missing the required parameter 'ifMatch' when calling updateRoutine(Async)");
-        }
-
-        // verify the required parameter 'routineId' is set
-        if (routineId == null) {
-            throw new ApiException("Missing the required parameter 'routineId' when calling updateRoutine(Async)");
-        }
-
-        // verify the required parameter 'routinePatch' is set
-        if (routinePatch == null) {
-            throw new ApiException("Missing the required parameter 'routinePatch' when calling updateRoutine(Async)");
-        }
-
-        return updateRoutineCall(ifMatch, routineId, routinePatch, _callback);
-
-    }
-
-    /**
-     * 
-     * 
-     * @param ifMatch  (required)
-     * @param routineId  (required)
-     * @param routinePatch  (required)
-     * @return Routine
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Routine updated. </td><td>  * ETag -  <br>  </td></tr>
-        <tr><td> 400 </td><td> Request validation failed. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 412 </td><td> If-Match does not match the current routine version. </td><td>  -  </td></tr>
-        <tr><td> 428 </td><td> Required If-Match header is missing. </td><td>  -  </td></tr>
-     </table>
-     */
-    public Routine updateRoutine(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull UUID routineId, @javax.annotation.Nonnull RoutinePatch routinePatch) throws ApiException {
-        ApiResponse<Routine> localVarResp = updateRoutineWithHttpInfo(ifMatch, routineId, routinePatch);
-        return localVarResp.getData();
-    }
-
-    /**
-     * 
-     * 
-     * @param ifMatch  (required)
-     * @param routineId  (required)
-     * @param routinePatch  (required)
-     * @return ApiResponse&lt;Routine&gt;
-     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Routine updated. </td><td>  * ETag -  <br>  </td></tr>
-        <tr><td> 400 </td><td> Request validation failed. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 412 </td><td> If-Match does not match the current routine version. </td><td>  -  </td></tr>
-        <tr><td> 428 </td><td> Required If-Match header is missing. </td><td>  -  </td></tr>
-     </table>
-     */
-    public ApiResponse<Routine> updateRoutineWithHttpInfo(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull UUID routineId, @javax.annotation.Nonnull RoutinePatch routinePatch) throws ApiException {
-        okhttp3.Call localVarCall = updateRoutineValidateBeforeCall(ifMatch, routineId, routinePatch, null);
-        Type localVarReturnType = new TypeToken<Routine>(){}.getType();
-        return localVarApiClient.execute(localVarCall, localVarReturnType);
-    }
-
-    /**
-     *  (asynchronously)
-     * 
-     * @param ifMatch  (required)
-     * @param routineId  (required)
-     * @param routinePatch  (required)
-     * @param _callback The callback to be executed when the API call finishes
-     * @return The request call
-     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
-     * @http.response.details
-     <table border="1">
-       <caption>Response Details</caption>
-        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
-        <tr><td> 200 </td><td> Routine updated. </td><td>  * ETag -  <br>  </td></tr>
-        <tr><td> 400 </td><td> Request validation failed. </td><td>  -  </td></tr>
-        <tr><td> 401 </td><td> Missing, invalid, expired, or unacceptable access token. </td><td>  -  </td></tr>
-        <tr><td> 404 </td><td> Resource does not exist or is not owned by the authenticated principal. </td><td>  -  </td></tr>
-        <tr><td> 412 </td><td> If-Match does not match the current routine version. </td><td>  -  </td></tr>
-        <tr><td> 428 </td><td> Required If-Match header is missing. </td><td>  -  </td></tr>
-     </table>
-     */
-    public okhttp3.Call updateRoutineAsync(@javax.annotation.Nonnull String ifMatch, @javax.annotation.Nonnull UUID routineId, @javax.annotation.Nonnull RoutinePatch routinePatch, final ApiCallback<Routine> _callback) throws ApiException {
-
-        okhttp3.Call localVarCall = updateRoutineValidateBeforeCall(ifMatch, routineId, routinePatch, _callback);
-        Type localVarReturnType = new TypeToken<Routine>(){}.getType();
-        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
-        return localVarCall;
-    }
 }

@@ -14,28 +14,28 @@
 package com.experiencequality.routineservice.model;
 
 import com.experiencequality.routineservice.model.Progress;
-import com.google.gson.TypeAdapter;
-import com.google.gson.annotations.JsonAdapter;
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.math.BigDecimal;
 import java.util.Arrays;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
  * Model tests for SnapshotEntry
  */
-public class SnapshotEntryTest {
+class SnapshotEntryTest {
     private final SnapshotEntry model = new SnapshotEntry();
 
     /**
      * Model tests for SnapshotEntry
      */
     @Test
-    public void testSnapshotEntry() {
+    void testSnapshotEntry() {
         // TODO: test SnapshotEntry
     }
 
@@ -43,7 +43,7 @@ public class SnapshotEntryTest {
      * Test the property 'name'
      */
     @Test
-    public void nameTest() {
+    void nameTest() {
         // TODO: test name
     }
 
@@ -51,7 +51,7 @@ public class SnapshotEntryTest {
      * Test the property 'sets'
      */
     @Test
-    public void setsTest() {
+    void setsTest() {
         // TODO: test sets
     }
 
@@ -59,7 +59,7 @@ public class SnapshotEntryTest {
      * Test the property 'repetitions'
      */
     @Test
-    public void repetitionsTest() {
+    void repetitionsTest() {
         // TODO: test repetitions
     }
 
@@ -67,7 +67,7 @@ public class SnapshotEntryTest {
      * Test the property 'weightKg'
      */
     @Test
-    public void weightKgTest() {
+    void weightKgTest() {
         // TODO: test weightKg
     }
 
@@ -75,7 +75,7 @@ public class SnapshotEntryTest {
      * Test the property 'repetitionsProgress'
      */
     @Test
-    public void repetitionsProgressTest() {
+    void repetitionsProgressTest() {
         // TODO: test repetitionsProgress
     }
 
@@ -83,7 +83,7 @@ public class SnapshotEntryTest {
      * Test the property 'weightProgress'
      */
     @Test
-    public void weightProgressTest() {
+    void weightProgressTest() {
         // TODO: test weightProgress
     }
 
