@@ -1,6 +1,7 @@
-# Contract validation gate (Task 8 / issue #16):
+# Contract validation gate (Task 8 / issues #16, #26):
 #   lint OpenAPI contracts, breaking-change check vs previously published
-#   version (scripts/check-openapi-breaking.sh), and regeneration-diff.
+#   version (scripts/check-openapi-breaking.sh), regeneration-diff, and
+#   JDK 21 `mvn -B -DskipTests compile` for each current java client tree.
 # Any contract change must ship with its regenerated output in the same PR —
 # this workflow fails when they diverge (see docs/contracts-conventions.md).
 name: validate
@@ -34,6 +35,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: maven
+          cache-dependency-path: openapi/**/java/pom.xml
 
       - name: Log in to ghcr.io (codegen images)
         uses: docker/login-action@v4
