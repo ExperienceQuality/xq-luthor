@@ -1,0 +1,185 @@
+# Publish com.experiencequality:<service>-client to GitHub Packages (maven.pkg.github.com).
+# Explicit only: workflow_dispatch (dry-run by default) or push of tag maven/<service>-client/<semver>.
+# Default allowlist: routine-service, exercise-service (current target). Not example / fitness-bff.
+# POM distributionManagement server id is `github` — setup-java must use the same server-id.
+# Issue #15.
+name: publish-maven
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service kebab-case (allowlisted)
+        required: true
+        type: choice
+        options:
+          - routine-service
+          - exercise-service
+      version:
+        description: Contract semver without v prefix (must match pom.xml and openapi/<service>/v<version>/java)
+        required: true
+        type: string
+      dry_run:
+        description: If true, run mvn package only (no deploy; default)
+        required: true
+        type: boolean
+        default: true
+  push:
+    tags:
+      - "maven/*-client/*"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve service, version, dry_run
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_SERVICE: ${{ inputs.service }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -eu
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            SERVICE="$INPUT_SERVICE"
+            VERSION="$INPUT_VERSION"
+            DRY_RUN="$INPUT_DRY_RUN"
+          else
+            # Tag: maven/<service>-client/<semver>
+            case "$REF_NAME" in
+              maven/*-client/*) ;;
+              *)
+                echo "error: tag '$REF_NAME' does not match maven/<service>-client/<semver>" >&2
+                exit 1
+                ;;
+            esac
+            REST="${REF_NAME#maven/}"
+            ARTIFACT="${REST%/*}"
+            VERSION="${REST##*/}"
+            case "$ARTIFACT" in
+              *-client) SERVICE="${ARTIFACT%-client}" ;;
+              *)
+                echo "error: artifact '$ARTIFACT' must end in -client" >&2
+                exit 1
+                ;;
+            esac
+            DRY_RUN=false
+          fi
+
+          case "$SERVICE" in
+            routine-service|exercise-service) ;;
+            *)
+              echo "error: service '$SERVICE' is not on the publish allowlist" >&2
+              exit 1
+              ;;
+          esac
+          echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' \
+            || { echo "error: version '$VERSION' is not X.Y.Z" >&2; exit 1; }
+          # Current target only (ADR 0003 native); do not re-publish superseded dirs.
+          node -e '
+            const [a,b,c]=process.argv[1].split(".").map(Number);
+            const ok=a>1||(a===1&&(b>2||(b===2&&c>=0)));
+            process.exit(ok?0:1);
+          ' "$VERSION" \
+            || { echo "error: refusing version '$VERSION' (< 1.2.0); cut a new contract dir instead" >&2; exit 1; }
+
+          PKG_DIR="openapi/${SERVICE}/v${VERSION}/java"
+          POM="$PKG_DIR/pom.xml"
+          [ -f "$POM" ] || { echo "error: missing $POM" >&2; exit 1; }
+
+          # Project-level coords only (stop at first <dependencies> / <build> /
+          # <profiles> / <parent> child block so plugin coords are ignored).
+          GROUP=$(python3 - <<PY
+from pathlib import Path
+import re
+text = Path("$POM").read_text()
+mproj = re.search(r"<project\b[^>]*>([\s\S]*?)</project>", text)
+if not mproj:
+    raise SystemExit("could not find <project> in pom")
+body = mproj.group(1)
+# Drop nested sections that contain their own GAV
+body = re.split(r"\n\s*<(?:dependencies|dependencyManagement|build|profiles|parent|reporting)\b", body, maxsplit=1)[0]
+def first(tag: str) -> str:
+    m = re.search(rf"<{tag}>([^<]+)</{tag}>", body)
+    if not m:
+        raise SystemExit(f"missing project <{tag}>")
+    return m.group(1).strip()
+print(first("groupId"))
+print(first("artifactId"))
+print(first("version"))
+PY
+)
+          GROUP_ID=$(printf '%s\n' "$GROUP" | sed -n '1p')
+          ARTIFACT_ID=$(printf '%s\n' "$GROUP" | sed -n '2p')
+          POM_VER=$(printf '%s\n' "$GROUP" | sed -n '3p')
+          EXPECT_ARTIFACT="${SERVICE}-client"
+          [ "$GROUP_ID" = "com.experiencequality" ] \
+            || { echo "error: groupId '$GROUP_ID' != com.experiencequality" >&2; exit 1; }
+          [ "$ARTIFACT_ID" = "$EXPECT_ARTIFACT" ] \
+            || { echo "error: artifactId '$ARTIFACT_ID' != '$EXPECT_ARTIFACT'" >&2; exit 1; }
+          [ "$POM_VER" = "$VERSION" ] \
+            || { echo "error: pom version '$POM_VER' != tag/input '$VERSION'" >&2; exit 1; }
+
+          {
+            echo "service=$SERVICE"
+            echo "version=$VERSION"
+            echo "pkg_dir=$PKG_DIR"
+            echo "coordinates=${GROUP_ID}:${ARTIFACT_ID}:${VERSION}"
+            echo "maven_package=com.experiencequality.${ARTIFACT_ID}"
+            echo "dry_run=$DRY_RUN"
+          } >> "$GITHUB_OUTPUT"
+          echo "Resolved: ${GROUP_ID}:${ARTIFACT_ID}:${VERSION} from $PKG_DIR (dry_run=$DRY_RUN)"
+
+      - name: Inventory existing Maven versions (pre-publish)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          PKG="${{ steps.meta.outputs.maven_package }}"
+          ENC=$(python3 -c "import urllib.parse; print(urllib.parse.quote('${PKG}', safe=''))")
+          echo "Existing org Maven versions for $PKG:"
+          gh api "orgs/ExperienceQuality/packages/maven/${ENC}/versions" --jq '.[].name' 2>/dev/null \
+            || echo "(none or package not found yet)"
+          if gh api "orgs/ExperienceQuality/packages/maven/${ENC}/versions" --jq '.[].name' 2>/dev/null \
+            | grep -qx "${{ steps.meta.outputs.version }}"; then
+            MSG="Version ${{ steps.meta.outputs.version }} already exists on GitHub Packages; bump contract version instead of overwriting."
+            if [ "${{ steps.meta.outputs.dry_run }}" = "true" ]; then
+              echo "::warning::$MSG"
+            else
+              echo "error: $MSG" >&2
+              exit 1
+            fi
+          fi
+
+      - name: Set up JDK 21 (publish server-id=github)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: ${{ steps.meta.outputs.pkg_dir }}/pom.xml
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      - name: Package or deploy
+        working-directory: ${{ steps.meta.outputs.pkg_dir }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          if [ "${{ steps.meta.outputs.dry_run }}" = "true" ]; then
+            echo "Dry-run: mvn -B -DskipTests package (no deploy)"
+            mvn -B -DskipTests package
+          else
+            echo "Deploying ${{ steps.meta.outputs.coordinates }}"
+            mvn -B -DskipTests deploy
+          fi

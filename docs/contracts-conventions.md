@@ -100,11 +100,43 @@ Example: do not strip `listRoutines` from `openapi/routine-service/v1.1.0/`; int
 - Published package versions match the contract version dir.
 - `python` clients distribute as built `wheel` + `sdist` assets on a GitHub Release — no registry involved (GitHub Packages has no PyPI endpoint):
   `uv pip install 'https://github.com/ExperienceQuality/xq-luthor/releases/download/<tag>/<package>-<semver>-py3-none-any.whl'`
-- Tag/release scheme: `py/<package-name>/<semver>` (e.g. `py/xq-example-client/1.0.0`), where `<package-name>` is the package's `pyproject.toml` `name` and `<semver>` its `version`. For OpenAPI clients, `<semver>` is the contract version dir minus the `v` prefix. One tag per package release lets one repo host multiple packages at independent versions.
-- Python release procedure (run after the contract+clients PR merges and the `py/` tag is pushed):
-  1. `uv build --out-dir <dist-dir> <package-dir>` — emits `<pkg>-<semver>.tar.gz` and `<pkg>-<semver>-py3-none-any.whl`.
-  2. `gh release create <tag> <dist-dir>/* --title "<package-name> <semver>" --generate-notes` — attaches both assets to the tag's release.
-  3. Verify: `uv pip install '<release-asset-wheel-url>'` in a scratch venv.
+- Tag scheme (one tag → one package version; ecosystems stay independent):
+
+  | Ecosystem | Tag | Example |
+  |-----------|-----|---------|
+  | Python | `py/<pyproject-name>/<semver>` | `py/xq-routine-service-client/1.2.0` |
+  | npm | `npm/<service>-client/<semver>` | `npm/routine-service-client/1.2.0` |
+  | Maven | `maven/<service>-client/<semver>` | `maven/routine-service-client/1.2.0` |
+
+  For OpenAPI clients, `<semver>` is the contract version dir minus the `v` prefix. `<service>` is kebab-case (`routine-service`, `exercise-service`). Do **not** put `@experiencequality/` or `com.experiencequality:` in the tag.
+
+- **Default publish allowlist:** `routine-service` and `exercise-service` only (current target). Do not publish `example` (template) or `fitness-bff` via these workflows. Superseded `1.0.0` / `1.1.0` dirs stay immutable history — cut a new version dir instead of re-tagging them.
+- Auth for publish: repo `GITHUB_TOKEN` with `permissions: packages: write`. Nothing goes to npmjs or Maven Central.
+- **Maven server ids:** generated POMs use `distributionManagement` repository `id` **`github`**. Publish workflows must use that id (`actions/setup-java` `server-id: github`). Consumer install docs use a separate id (`github-xq-luthor`) — that is intentional; do not “fix” one to match the other without a product decision.
+
+### npm / Maven publish procedure (issue #15)
+
+Workflows: `.github/workflows/publish-npm.yml` and `.github/workflows/publish-maven.yml`. Trigger is **explicit** only — never a silent publish on every push to `master`.
+
+1. Merge the contract+clients PR for the version you intend to ship.
+2. **Inventory before overwrite.** Org Packages already host historical versions (as of 2026-11-30: npm/Maven `exercise-service-client` and `routine-service-client` have `1.0.0` and `1.1.0`; **`1.2.0` was not present**). Confirm with:
+   - `gh api orgs/ExperienceQuality/packages/npm/<service>-client/versions --jq '.[].name'`
+   - `gh api orgs/ExperienceQuality/packages/maven/com.experiencequality.<service>-client/versions --jq '.[].name'` (URL-encode the Maven package name if needed)
+   If the target semver already exists, do **not** re-publish; bump the contract and cut a new version dir.
+3. **Dry-run** (default): Actions → `publish-npm` / `publish-maven` → Run workflow with `service`, `version` (e.g. `1.2.0`), `dry_run=true`. npm runs `npm publish --dry-run`; Maven runs `mvn -B -DskipTests package` (no deploy). Both steps list existing Package versions first.
+4. **First real publish of the current target** (after dry-run looks good): either re-run dispatch with `dry_run=false`, or push tags after merge:
+   - `git tag npm/routine-service-client/1.2.0 && git tag npm/exercise-service-client/1.2.0`
+   - `git tag maven/routine-service-client/1.2.0 && git tag maven/exercise-service-client/1.2.0`
+   - `git push origin --tags` (or push each tag). Tag pushes always publish for real (not dry-run).
+5. Node publishes the committed hey-api `dist/` (JS + `.d.ts`) from `openapi/<service>/v1.2.0/nodejs` — not regenerated `1.1.0` openapi-fetch clients. Java publishes the native (`library=native`) tree under `…/v1.2.0/java`.
+
+### Python release procedure
+
+Run after the contract+clients PR merges and the `py/` tag is pushed:
+
+1. `uv build --out-dir <dist-dir> <package-dir>` — emits `<pkg>-<semver>.tar.gz` and `<pkg>-<semver>-py3-none-any.whl`.
+2. `gh release create <tag> <dist-dir>/* --title "<package-name> <semver>" --generate-notes` — attaches both assets to the tag's release.
+3. Verify: `uv pip install '<release-asset-wheel-url>'` in a scratch venv.
 - Example:
   - `uv pip install 'https://github.com/ExperienceQuality/xq-luthor/releases/download/py/xq-example-client/1.0.0/xq_example_client-1.0.0-py3-none-any.whl'`
   - Fallback (no release needed, builds from source): `uv pip install 'git+https://github.com/ExperienceQuality/xq-luthor@<tag>#subdirectory=<package-dir>'`
