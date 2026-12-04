@@ -95,6 +95,8 @@ Example: do not strip `listRoutines` from `openapi/routine-service/v1.1.0/`; int
 
 ## Distribution
 
+**Operator checklist** (contract+clients PR → tags/workflows → verify install): [client-release-checklist.md](./client-release-checklist.md).
+
 - `nodejs` clients publish as npm packages to GitHub Packages (`npm.pkg.github.com`).
 - `java` clients publish as Maven artifacts to GitHub Packages (`maven.pkg.github.com`).
 - Published package versions match the contract version dir.
