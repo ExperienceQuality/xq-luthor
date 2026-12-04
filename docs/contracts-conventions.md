@@ -116,7 +116,7 @@ Example: do not strip `listRoutines` from `openapi/routine-service/v1.1.0/`; int
 
 ### npm / Maven publish procedure (issue #15)
 
-Workflows: `.github/workflows/publish-npm.yml` and `.github/workflows/publish-maven.yml`. Trigger is **explicit** only — never a silent publish on every push to `master`.
+Workflows: `.github/workflows/publish-npm.yml` and `.github/workflows/publish-maven.yml` (thin wrappers). Resolve/inventory logic: `scripts/resolve-client-publish.sh` and `scripts/check-client-package-version.sh`. Trigger is **explicit** only — never a silent publish on every push to `master`.
 
 1. Merge the contract+clients PR for the version you intend to ship.
 2. **Inventory before overwrite.** Org Packages already host historical versions (as of 2026-11-30: npm/Maven `exercise-service-client` and `routine-service-client` have `1.0.0` and `1.1.0`; **`1.2.0` was not present**). Confirm with:

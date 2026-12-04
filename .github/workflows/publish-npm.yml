@@ -1,7 +1,7 @@
 # Publish @experiencequality/<service>-client to GitHub Packages (npm.pkg.github.com).
 # Explicit only: workflow_dispatch (dry-run by default) or push of tag npm/<service>-client/<semver>.
 # Default allowlist: routine-service, exercise-service (current target). Not example / fitness-bff.
-# Issue #15.
+# Resolve/inventory logic lives in scripts/ (not inline YAML). Issue #15.
 name: publish-npm
 
 on:
@@ -40,107 +40,23 @@ jobs:
       - name: Resolve service, version, dry_run
         id: meta
         env:
+          ECOSYSTEM: npm
           EVENT_NAME: ${{ github.event_name }}
           REF_NAME: ${{ github.ref_name }}
           INPUT_SERVICE: ${{ inputs.service }}
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
-        run: |
-          set -eu
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            SERVICE="$INPUT_SERVICE"
-            VERSION="$INPUT_VERSION"
-            DRY_RUN="$INPUT_DRY_RUN"
-          else
-            # Tag: npm/<service>-client/<semver>
-            case "$REF_NAME" in
-              npm/*-client/*) ;;
-              *)
-                echo "error: tag '$REF_NAME' does not match npm/<service>-client/<semver>" >&2
-                exit 1
-                ;;
-            esac
-            REST="${REF_NAME#npm/}"
-            ARTIFACT="${REST%/*}"
-            VERSION="${REST##*/}"
-            case "$ARTIFACT" in
-              *-client) SERVICE="${ARTIFACT%-client}" ;;
-              *)
-                echo "error: artifact '$ARTIFACT' must end in -client" >&2
-                exit 1
-                ;;
-            esac
-            DRY_RUN=false
-          fi
-
-          case "$SERVICE" in
-            routine-service|exercise-service) ;;
-            *)
-              echo "error: service '$SERVICE' is not on the publish allowlist" >&2
-              exit 1
-              ;;
-          esac
-          echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' \
-            || { echo "error: version '$VERSION' is not X.Y.Z" >&2; exit 1; }
-          # Current target only (ADR 0002 hey-api); do not re-publish superseded dirs.
-          node -e '
-            const [a,b,c]=process.argv[1].split(".").map(Number);
-            const ok=a>1||(a===1&&(b>2||(b===2&&c>=0)));
-            process.exit(ok?0:1);
-          ' "$VERSION" \
-            || { echo "error: refusing version '$VERSION' (< 1.2.0); cut a new contract dir instead" >&2; exit 1; }
-
-          PKG_DIR="openapi/${SERVICE}/v${VERSION}/nodejs"
-          [ -d "$PKG_DIR" ] || { echo "error: missing $PKG_DIR" >&2; exit 1; }
-          [ -f "$PKG_DIR/package.json" ] || { echo "error: missing $PKG_DIR/package.json" >&2; exit 1; }
-
-          EXPECT_NAME="@experiencequality/${SERVICE}-client"
-          ACTUAL_NAME=$(node -p "require('./${PKG_DIR}/package.json').name")
-          ACTUAL_VER=$(node -p "require('./${PKG_DIR}/package.json').version")
-          [ "$ACTUAL_NAME" = "$EXPECT_NAME" ] \
-            || { echo "error: package name '$ACTUAL_NAME' != '$EXPECT_NAME'" >&2; exit 1; }
-          [ "$ACTUAL_VER" = "$VERSION" ] \
-            || { echo "error: package.json version '$ACTUAL_VER' != tag/input '$VERSION'" >&2; exit 1; }
-
-          # Prefer compiled hey-api output (ADR 0002 / ≥ 1.2.0)
-          MAIN=$(node -p "require('./${PKG_DIR}/package.json').main || ''")
-          case "$MAIN" in
-            ./dist/*|dist/*) ;;
-            *)
-              echo "error: refusing to publish non-dist main='$MAIN' (expected hey-api dist/ for current target)" >&2
-              exit 1
-              ;;
-          esac
-
-          {
-            echo "service=$SERVICE"
-            echo "version=$VERSION"
-            echo "pkg_dir=$PKG_DIR"
-            echo "package=$EXPECT_NAME"
-            echo "dry_run=$DRY_RUN"
-          } >> "$GITHUB_OUTPUT"
-          echo "Resolved: $EXPECT_NAME@$VERSION from $PKG_DIR (dry_run=$DRY_RUN)"
+        run: ./scripts/resolve-client-publish.sh
 
       - name: Inventory existing npm versions (pre-publish)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -eu
-          PKG="${{ steps.meta.outputs.package }}"
-          SHORT="${PKG#@experiencequality/}"
-          echo "Existing org npm versions for $SHORT:"
-          gh api "orgs/ExperienceQuality/packages/npm/${SHORT}/versions" --jq '.[].name' 2>/dev/null \
-            || echo "(none or package not found yet)"
-          if gh api "orgs/ExperienceQuality/packages/npm/${SHORT}/versions" --jq '.[].name' 2>/dev/null \
-            | grep -qx "${{ steps.meta.outputs.version }}"; then
-            MSG="Version ${{ steps.meta.outputs.version }} already exists on GitHub Packages; bump contract version instead of overwriting."
-            if [ "${{ steps.meta.outputs.dry_run }}" = "true" ]; then
-              echo "::warning::$MSG"
-            else
-              echo "error: $MSG" >&2
-              exit 1
-            fi
-          fi
+          ./scripts/check-client-package-version.sh \
+            --ecosystem npm \
+            --name "${{ steps.meta.outputs.package }}" \
+            --version "${{ steps.meta.outputs.version }}" \
+            --dry-run "${{ steps.meta.outputs.dry_run }}"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
