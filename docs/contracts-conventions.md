@@ -24,10 +24,10 @@ Database schema and DB clients are **not** owned by this repo. Canonical DDL and
 | Service | Current target | Superseded (immutable) |
 |---------|----------------|------------------------|
 | `routine-service` | **`1.2.0`** | `1.0.0`, `1.1.0` |
-| `exercise-service` | **`1.2.0`** | `1.0.0`, `1.1.0` |
+| `exercise-service` | **`1.3.0`** | `1.0.0`, `1.1.0`, `1.2.0` |
 | `example` | *(none — template only)* | `1.0.0` (history only; not a target) |
 
-Supersession chain for routine/exercise: **`1.0.0` → `1.1.0` → `1.2.0` (current)**. `1.2.0` is the multi-user JWT target (snapshots, cursor pagination, `exerciseNames`, required fields) plus exercise `POST /api/v1/exercise-logs` **409**. Node clients for ≥ 1.2.0 use [ADR 0002](./adr/0002-openapi-nodejs-hey-api.md). Java clients for ≥ 1.2.0 use [ADR 0003](./adr/0003-openapi-java-native.md) (`library=native`); frozen `v1.0.0` / `v1.1.0` stay on okhttp-gson. New work depends on **1.2.0**, not `1.0.0`, `1.1.0`, or `example`.
+Supersession: **routine-service** `1.0.0` → `1.1.0` → **`1.2.0` (current)**; **exercise-service** `1.0.0` → `1.1.0` → `1.2.0` → **`1.3.0` (current)**. `1.2.0` is the multi-user JWT target (snapshots, cursor pagination, `exerciseNames`, required fields) plus exercise `POST /api/v1/exercise-logs` **409**. Exercise **`1.3.0`** adds OpenAPI `tags` only (HTTP unchanged); Java **`ExerciseLogsApi`** replaces **`DefaultApi`** from `1.2.0`. Node clients for ≥ 1.2.0 use [ADR 0002](./adr/0002-openapi-nodejs-hey-api.md). Java clients for ≥ 1.2.0 use [ADR 0003](./adr/0003-openapi-java-native.md) (`library=native`); frozen `v1.0.0` / `v1.1.0` stay on okhttp-gson. New work depends on each service’s **current target** row above, not `example` or older dirs.
 
 ### Semver bumps (when to cut a new dir)
 
@@ -152,7 +152,8 @@ Tags and release files below stay for history; do **not** delete them when depre
 | `py/xq-db-client/0.1.0` | `xq-db-client` | Deprecated (issue #11). Use DB clients from **xq-db**. |
 | `py/xq-example-client/1.0.0` / `openapi/example` | `example` template | **Template only** (GH #17). Not a production target; keep tree and tag; do not treat as current. |
 | routine-service / exercise-service **1.0.0** | API contracts + clients | Superseded first by **1.1.0**, then by **1.2.0** (current). Dirs/tags immutable. |
-| routine-service / exercise-service **1.1.0** | API contracts + clients | Superseded by **1.2.0**. Dirs/tags immutable. |
+| routine-service / exercise-service **1.1.0** | API contracts + clients | Superseded by **1.2.0** (routine still current; exercise superseded again by **1.3.0**). Dirs/tags immutable. |
+| exercise-service **1.2.0** | API contracts + clients | Superseded by **1.3.0** (OpenAPI tags; Java `DefaultApi` → `ExerciseLogsApi`). HTTP unchanged. Dirs/tags immutable. |
 | Node under `v1.0.0/` and `v1.1.0/` | TypeScript clients | Stay on the pre–ADR 0002 (openapi-fetch) generator; do **not** regenerate with the ADR 0002 toolchain. |
 | Java under `v1.0.0/` and `v1.1.0/` | Java clients | Stay on okhttp-gson `setBearerToken` ([ADR 0001](./adr/0001-codegen-tools.md)); do **not** regenerate with the ADR 0003 native toolchain. |
 
