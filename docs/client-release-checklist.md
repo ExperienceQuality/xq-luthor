@@ -1,6 +1,6 @@
 # Client release checklist
 
-Repeatable steps to ship OpenAPI clients from **xq-luthor**. Prefer the [current target](./contracts-conventions.md#current-target) (`routine-service` / `exercise-service` **1.2.0**). Supported publish languages: **Node** and **Java** only (Python is not supported). Detailed install and registry notes: [Distribution](./contracts-conventions.md#distribution) / [Consuming clients](./contracts-conventions.md#consuming-clients).
+Repeatable steps to ship OpenAPI clients from **xq-luthor**. Prefer the [current target](./contracts-conventions.md#current-target) (**routine-service `1.2.0`**, **exercise-service `1.3.0`**). Supported publish languages: **Node** and **Java** only (Python is not supported). Detailed install and registry notes: [Distribution](./contracts-conventions.md#distribution) / [Consuming clients](./contracts-conventions.md#consuming-clients).
 
 Related: ADR 0002 (Node hey-api), ADR 0003 (Java native), publish workflows from GH #15.
 
@@ -10,9 +10,9 @@ Related: ADR 0002 (Node hey-api), ADR 0003 (Java native), publish workflows from
 - [ ] Version dir `openapi/<service>/vX.Y.Z/` matches `info.version` in `openapi/<service>/openapi.yaml` (dir is `v` + semver).
 - [ ] Regenerated output matches pinned generators (`scripts/gen-openapi-nodejs.sh`, `scripts/gen-openapi-java.sh`); local or CI `./scripts/validate.sh` is green (regen-diff + Java `mvn -B -DskipTests compile`).
 - [ ] You are publishing an **allowlisted** service for npm/Maven: `routine-service` or `exercise-service` only (not `example`, not `fitness-bff` by default).
-- [ ] Target semver is **≥ 1.2.0** for the current Node/Java shapes (see below). Do not cut a “new” release by editing an already-shipped version dir.
+- [ ] Target semver matches the current cut (**routine `1.2.0`**, **exercise `1.3.0`**) or a newer dir that supersedes it, using the **≥ 1.2.0** Node/Java shapes (see below). Do not cut a “new” release by editing an already-shipped version dir.
 
-## Language shapes (current target ≥ 1.2.0)
+## Language shapes (current target: routine 1.2.0, exercise 1.3.0)
 
 | Language | Package | Registry / channel | Shape to publish |
 |----------|---------|--------------------|------------------|
