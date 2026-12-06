@@ -2,6 +2,8 @@
 
 Task-oriented guide for service teams consuming **routine-service** and **exercise-service** clients at contract version **1.2.0**. Install from GitHub Packages (npm / Maven), not from paths in this repo.
 
+**On this page:** [Node.js](#nodejs-adr-0002) · [Java](#java-adr-0003-librarynative)
+
 For tag scheme, publish procedures, and full registry snippets, see [contracts-conventions.md](./contracts-conventions.md) ([Distribution](./contracts-conventions.md#distribution), [Consuming clients](./contracts-conventions.md#consuming-clients)). For semver rules when we ship a new contract dir, see [Versioning](./contracts-conventions.md#versioning).
 
 **Do not** start new work on `example-client` or superseded **1.0.0** / **1.1.0** artifacts.
@@ -130,7 +132,49 @@ Install and CI token notes: [contracts-conventions.md — Node.js](./contracts-c
 
 ## Java (ADR 0003, `library=native`)
 
-Coordinates: `com.experiencequality:routine-service-client:1.2.0` and `com.experiencequality:exercise-service-client:1.2.0` from `maven.pkg.github.com`. Requires **Java 17+** (client POM compiles with 17). Token with `read:packages` via `settings.xml` server id **`github-xq-luthor`** (must match the repository id in your POM). Full `pom.xml` / Gradle snippets: [Java (Maven)](./contracts-conventions.md#java-maven).
+Maven artifacts `com.experiencequality:routine-service-client:1.2.0` and `com.experiencequality:exercise-service-client:1.2.0` from `maven.pkg.github.com`. Requires **Java 17+** (client POM compiles with 17). Classic PAT with `read:packages` for local install; consumer GitHub Actions use `GITHUB_TOKEN` with `packages: read` ([Consuming clients](./contracts-conventions.md#consuming-clients)). Gradle: [Java (Gradle)](./contracts-conventions.md#java-gradle-kotlin-dsl).
+
+### Install
+
+`pom.xml` — repository id **`github-xq-luthor`** must match `settings.xml` below:
+
+```xml
+<repositories>
+  <repository>
+    <id>github-xq-luthor</id>
+    <url>https://maven.pkg.github.com/ExperienceQuality/xq-luthor</url>
+  </repository>
+</repositories>
+
+<dependencies>
+  <dependency>
+    <groupId>com.experiencequality</groupId>
+    <artifactId>routine-service-client</artifactId>
+    <version>1.2.0</version>
+  </dependency>
+  <dependency>
+    <groupId>com.experiencequality</groupId>
+    <artifactId>exercise-service-client</artifactId>
+    <version>1.2.0</version>
+  </dependency>
+</dependencies>
+```
+
+`~/.m2/settings.xml` (or CI via `actions/setup-java` `server-id: github-xq-luthor` — [GitHub Actions example](./contracts-conventions.md#github-actions-example)):
+
+```xml
+<settings>
+  <servers>
+    <server>
+      <id>github-xq-luthor</id>
+      <username>${env.GITHUB_ACTOR}</username>
+      <password>${env.GITHUB_TOKEN}</password>
+    </server>
+  </servers>
+</settings>
+```
+
+Then resolve dependencies (`mvn -B dependency:resolve` or your usual build).
 
 ### Base URL and bearer auth
 
@@ -215,3 +259,14 @@ try {
 `ApiException` carries `getCode()`, `getResponseBody()`, and `getResponseHeaders()`. Map JSON bodies to `com.experiencequality.<service>.model.Problem` with your preferred JSON mapper when you need `code` / `violations`.
 
 Frozen **1.0.0** / **1.1.0** Java clients still use okhttp-gson `setBearerToken`; do not use that on **1.2.0** native clients.
+
+Optional — fetch one log by id after listing:
+
+```java
+if (page.getItems() != null && !page.getItems().isEmpty()) {
+  Long exerciseLogId = page.getItems().get(0).getId();
+  exercise.getExerciseLog(exerciseLogId);
+}
+```
+
+You may use **routine-service** and **exercise-service** clients together, but only **one version of each** artifact on the classpath ([coexistence](./contracts-conventions.md#java-auth-120-native)).
