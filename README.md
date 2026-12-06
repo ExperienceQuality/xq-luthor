@@ -34,7 +34,7 @@ Semver rules, breaking-change definition (including generator/call-shape), and d
 
 Consumers install **published artifacts**, not this repo's generated sources. Prefer the **current target** packages (**routine-service `1.2.0`**, **exercise-service `1.3.0`**). Do not take a dependency on `example` or on superseded clients for new work.
 
-**Start here:** [How to use clients (Node & Java, 1.2.0)](docs/how-to-use.md) — install, auth, first API call, and errors for both services.
+**Start here:** [How to use clients (Node & Java: routine 1.2.0, exercise 1.3.0)](docs/how-to-use.md) — install, auth, first API call, and errors for both services.
 
 - **Node.js** — npm packages `@experiencequality/<service>-client` on GitHub Packages (`npm.pkg.github.com`). Contract versions **≥ 1.2.0** use flat `operationId` helpers ([ADR 0002](docs/adr/0002-openapi-nodejs-hey-api.md)); older dirs keep openapi-fetch `createClient()`.
 - **Java** — Maven artifacts `com.experiencequality:<service>-client` on GitHub Packages (`maven.pkg.github.com`). Contract versions **≥ 1.2.0** use openapi-generator `library=native` ([ADR 0003](docs/adr/0003-openapi-java-native.md)): bearer auth via `ApiClient.setRequestInterceptor` + `Supplier<String>` (not `setBearerToken`). Frozen `v1.0.0` / `v1.1.0` keep okhttp-gson `setBearerToken`. You may use many service clients at once, but only **one version of each** service (shared Maven GA / class names). Auth example and coexistence notes: [docs/contracts-conventions.md — Java auth](docs/contracts-conventions.md#java-auth-120-native).

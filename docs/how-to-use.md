@@ -178,7 +178,7 @@ Then resolve dependencies (`mvn -B dependency:resolve` or your usual build).
 
 ### Base URL and bearer auth
 
-Native clients do **not** have `setBearerToken`. Use `ApiClient.setRequestInterceptor` with a `Supplier<String>` before constructing API classes. Set the base path on the same `ApiClient`:
+Native clients do **not** have `setBearerToken`. Use `ApiClient.setRequestInterceptor` with a `Supplier<String>` before constructing API classes. Set the service base URL on the same `ApiClient` with `updateBaseUri` (parses scheme, host, port, and path — not `setBasePath`, which only sets the path segment):
 
 ```java
 import com.experiencequality.routineservice.api.RoutinesApi;
@@ -193,7 +193,7 @@ import java.util.function.Supplier;
 Supplier<String> token = () -> System.getenv("XQ_JWT");
 
 ApiClient routineHttp = new ApiClient();
-routineHttp.setBasePath(System.getenv("XQ_ROUTINE_BASE_URL"));
+routineHttp.updateBaseUri(System.getenv("XQ_ROUTINE_BASE_URL"));
 routineHttp.setRequestInterceptor(builder -> {
   String value = token.get();
   if (value != null && !value.isBlank()) {
@@ -235,7 +235,7 @@ import com.experiencequality.exerciseservice.invoker.ApiException;
 import com.experiencequality.exerciseservice.model.ExerciseLogPage;
 
 ApiClient exerciseHttp = new ApiClient();
-exerciseHttp.setBasePath(System.getenv("XQ_EXERCISE_BASE_URL"));
+exerciseHttp.updateBaseUri(System.getenv("XQ_EXERCISE_BASE_URL"));
 exerciseHttp.setRequestInterceptor(builder -> {
   String value = token.get();
   if (value != null && !value.isBlank()) {
@@ -251,6 +251,7 @@ try {
   System.out.println(page.getItems() != null ? page.getItems().size() : 0);
 } catch (ApiException e) {
   if (e.getCode() == 401) {
+    // JWT missing or expired — refresh credentials and retry (update your Supplier).
   }
   throw e;
 }
@@ -260,15 +261,13 @@ try {
 
 `ApiException` carries `getCode()`, `getResponseBody()`, and `getResponseHeaders()`. Map JSON bodies to `com.experiencequality.<service>.model.Problem` with your preferred JSON mapper when you need `code` / `violations`.
 
-Frozen **1.0.0** / **1.1.0** Java clients still use okhttp-gson `setBearerToken`; do not use that on **1.2.0** native clients.
+Frozen **1.0.0** / **1.1.0** Java clients still use okhttp-gson `setBearerToken`; do not use that on **≥ 1.2.0** native clients (**routine `1.2.0`**, **exercise `1.3.0`**).
 
-Optional — fetch one log by id after listing:
+Optional — fetch one log by id:
 
 ```java
-if (page.getItems() != null && !page.getItems().isEmpty()) {
-  Long exerciseLogId = page.getItems().get(0).getId();
-  exercise.getExerciseLog(exerciseLogId);
-}
+Long exerciseLogId = 12345L; // id from listExerciseLogs, your DB, or a route param
+exercise.getExerciseLog(exerciseLogId);
 ```
 
 You may use **routine-service** and **exercise-service** clients together, but only **one version of each** artifact on the classpath ([coexistence](./contracts-conventions.md#java-auth-120-native)).
