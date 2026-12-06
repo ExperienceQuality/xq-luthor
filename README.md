@@ -22,9 +22,9 @@ Layout rules:
 
 ## Current target
 
-For **routine-service** and **exercise-service**, the current target contract is **`1.2.0`** (`openapi/<service>/openapi.yaml` + `v1.2.0/{nodejs,python,java}/`). Depend on **1.2.0**, not `1.0.0`, `1.1.0`, or `example`.
+Current target contracts: **routine-service `1.2.0`**, **exercise-service `1.3.0`** (`openapi/<service>/openapi.yaml` + matching `vX.Y.Z/{nodejs,python,java}/`). Do not depend on `example` or superseded dirs.
 
-Supersession (dirs and published tags/releases stay; do **not** delete them): **`1.0.0` → `1.1.0` → `1.2.0` (current)**. Older dirs `v1.0.0` and `v1.1.0` remain published and immutable. Their Node clients stay on the pre–[ADR 0002](docs/adr/0002-openapi-nodejs-hey-api.md) TypeScript generator; Node clients for ≥ 1.2.0 use ADR 0002 (`@hey-api/openapi-ts`). Their Java clients stay on okhttp-gson; Java clients for ≥ 1.2.0 use [ADR 0003](docs/adr/0003-openapi-java-native.md) (`library=native`).
+Supersession (dirs and published tags/releases stay; do **not** delete them): routine **`1.0.0` → `1.1.0` → `1.2.0` (current)**; exercise **`1.0.0` → `1.1.0` → `1.2.0` → `1.3.0` (current)**. Exercise `1.3.0` is tag-only vs `1.2.0` (Java `ExerciseLogsApi` instead of `DefaultApi`). Older dirs `v1.0.0` and `v1.1.0` remain published and immutable. Their Node clients stay on the pre–[ADR 0002](docs/adr/0002-openapi-nodejs-hey-api.md) TypeScript generator; Node clients for ≥ 1.2.0 use ADR 0002 (`@hey-api/openapi-ts`). Their Java clients stay on okhttp-gson; Java clients for ≥ 1.2.0 use [ADR 0003](docs/adr/0003-openapi-java-native.md) (`library=native`).
 
 Semver rules, breaking-change definition (including generator/call-shape), and deprecation: [docs/contracts-conventions.md — Versioning](docs/contracts-conventions.md#versioning).
 
@@ -32,7 +32,7 @@ Semver rules, breaking-change definition (including generator/call-shape), and d
 
 ## Consuming clients
 
-Consumers install **published artifacts**, not this repo's generated sources. Prefer the **current target** packages (`routine-service` / `exercise-service` **1.2.0**). Do not take a dependency on `example` or on superseded **1.0.0** / **1.1.0** clients for new work.
+Consumers install **published artifacts**, not this repo's generated sources. Prefer the **current target** packages (**routine-service `1.2.0`**, **exercise-service `1.3.0`**). Do not take a dependency on `example` or on superseded clients for new work.
 
 - **Node.js** — npm packages `@experiencequality/<service>-client` on GitHub Packages (`npm.pkg.github.com`). Contract versions **≥ 1.2.0** use flat `operationId` helpers ([ADR 0002](docs/adr/0002-openapi-nodejs-hey-api.md)); older dirs keep openapi-fetch `createClient()`.
 - **Java** — Maven artifacts `com.experiencequality:<service>-client` on GitHub Packages (`maven.pkg.github.com`). Contract versions **≥ 1.2.0** use openapi-generator `library=native` ([ADR 0003](docs/adr/0003-openapi-java-native.md)): bearer auth via `ApiClient.setRequestInterceptor` + `Supplier<String>` (not `setBearerToken`). Frozen `v1.0.0` / `v1.1.0` keep okhttp-gson `setBearerToken`. You may use many service clients at once, but only **one version of each** service (shared Maven GA / class names). Auth example and coexistence notes: [docs/contracts-conventions.md — Java auth](docs/contracts-conventions.md#java-auth-120-native).

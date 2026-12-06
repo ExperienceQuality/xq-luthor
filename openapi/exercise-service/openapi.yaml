@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
   title: Exercise Service API
-  version: 1.2.0
+  version: 1.3.0
   description: Multi-user exercise log book. Owns actual performed exercise logs and sets.
 servers:
   - url: /
 security:
   - bearerAuth: []
+tags:
+  - name: Exercise logs
 paths:
   /api/v1/exercise-logs:
     post:
+      tags: [Exercise logs]
       operationId: createExerciseLog
       summary: Create an exercise log for the authenticated user.
       requestBody:
@@ -29,6 +32,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '409': { $ref: '#/components/responses/Conflict' }
     get:
+      tags: [Exercise logs]
       operationId: listExerciseLogs
       summary: List the authenticated user's exercise logs.
       parameters:
@@ -63,6 +67,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
   /api/v1/exercise-logs/exercises:
     get:
+      tags: [Exercise logs]
       operationId: listDistinctExercises
       summary: List distinct exercise names used by the authenticated user.
       responses:
@@ -81,6 +86,7 @@ paths:
         required: true
         schema: { type: integer, format: int64, minimum: 1 }
     get:
+      tags: [Exercise logs]
       operationId: getExerciseLog
       summary: Get one exercise log owned by the authenticated user.
       responses:
