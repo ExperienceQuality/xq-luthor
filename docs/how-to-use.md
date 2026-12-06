@@ -1,0 +1,217 @@
+# How to use OpenAPI clients (1.2.0)
+
+Task-oriented guide for service teams consuming **routine-service** and **exercise-service** clients at contract version **1.2.0**. Install from GitHub Packages (npm / Maven), not from paths in this repo.
+
+For tag scheme, publish procedures, and full registry snippets, see [contracts-conventions.md](./contracts-conventions.md) ([Distribution](./contracts-conventions.md#distribution), [Consuming clients](./contracts-conventions.md#consuming-clients)). For semver rules when we ship a new contract dir, see [Versioning](./contracts-conventions.md#versioning).
+
+**Do not** start new work on `example-client` or superseded **1.0.0** / **1.1.0** artifacts.
+
+## Versioning for consumers
+
+| You depend on | Meaning for you |
+|---------------|-----------------|
+| **1.2.0** (current) | Multi-user JWT, cursor pagination, ADR 0002 Node flat helpers, ADR 0003 Java `library=native`. |
+| **Minor** bump (e.g. 1.2.0 → 1.3.0) | Same major: wire-compatible additive HTTP changes, or client/tooling changes that do not break callers. You still cut a new dependency version and regenerate if you vendor types. |
+| **Major** bump (e.g. 1.x → 2.0.0) | Breaking HTTP or breaking **client** shape (renamed `operationId`, generator switch, required auth on formerly public routes). Plan a coordinated upgrade. |
+
+Details and examples: [contracts-conventions.md — Versioning](./contracts-conventions.md#versioning).
+
+**Python:** not on the supported publish checklist today; release procedure in conventions may change after a product decision. Do not plan production installs on Python clients until then.
+
+## Node.js (ADR 0002)
+
+Packages: `@experiencequality/routine-service-client` and `@experiencequality/exercise-service-client` at **1.2.0** on `npm.pkg.github.com`. Requires **Node ≥ 24**. Token with `read:packages` (see [Node.js (npm)](./contracts-conventions.md#nodejs-npm)).
+
+### Install
+
+`.npmrc` in your app:
+
+```ini
+@experiencequality:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+```bash
+npm install @experiencequality/routine-service-client@1.2.0
+npm install @experiencequality/exercise-service-client@1.2.0
+```
+
+### Base URL and bearer auth
+
+Generated clients export flat `operationId` functions (e.g. `listRoutines`, `getExerciseLog`). Each accepts an optional second argument for `baseUrl`, `auth`, and other fetch options. Reuse one object for every call to a given service:
+
+```ts
+import {
+  getRoutine,
+  listRoutines,
+  type Problem,
+} from "@experiencequality/routine-service-client";
+import {
+  getExerciseLog,
+  listExerciseLogs,
+  type Problem as ExerciseProblem,
+} from "@experiencequality/exercise-service-client";
+
+const routineClient = {
+  baseUrl: process.env.XQ_ROUTINE_BASE_URL!,
+  auth: () => process.env.XQ_JWT!,
+};
+
+const exerciseClient = {
+  baseUrl: process.env.XQ_EXERCISE_BASE_URL!,
+  auth: () => process.env.XQ_JWT!,
+};
+```
+
+`auth` is a callback so you can read a per-request JWT from context. The client adds the `Bearer` prefix ([ADR 0002](./adr/0002-openapi-nodejs-hey-api.md)).
+
+### First call — routine-service
+
+List routines, then fetch one by id (`routineId` is the path parameter name; list items use field `id`):
+
+```ts
+const { data: page, error: listError, response: listResponse } =
+  await listRoutines({ limit: 20 }, routineClient);
+
+if (listError) {
+  const problem = listError as Problem;
+  throw new Error(`${listResponse.status}: ${problem.title} (${problem.code})`);
+}
+
+const routineId = page?.items?.[0]?.id;
+if (!routineId) {
+  return;
+}
+
+const { data: routine, error } = await getRoutine({ routineId }, routineClient);
+if (error) {
+  const problem = error as Problem;
+  throw new Error(`getRoutine failed: ${problem.code}`);
+}
+
+console.log(routine?.name);
+```
+
+### First call — exercise-service
+
+List exercise logs for the authenticated user:
+
+```ts
+const { data: logPage, error } = await listExerciseLogs(
+  { limit: 20, sort: "loggedAt" },
+  exerciseClient,
+);
+
+if (error) {
+  const problem = error as ExerciseProblem;
+  throw new Error(`listExerciseLogs failed: ${problem.code}`);
+}
+
+console.log(logPage?.items?.length ?? 0);
+```
+
+Optional: fetch one log by id:
+
+```ts
+const exerciseLogId = logPage?.items?.[0]?.id;
+if (exerciseLogId != null) {
+  const { data: log } = await getExerciseLog({ exerciseLogId }, exerciseClient);
+  console.log(log?.exerciseName);
+}
+```
+
+### Errors and typed responses
+
+- Default: operations return `{ data, error, response, request }` (`throwOnError` false). Success types live under exported types such as `Routine`, `RoutinePage`, `ExerciseLog`, `Problem`.
+- Pass `throwOnError: true` in the client options object to throw on non-2xx instead of filling `error`.
+- Problem JSON bodies map to the exported `Problem` type (`code`, `title`, `status`, `detail`, optional `violations`). Exercise `createExerciseLog` can return **409** (duplicate log); handle that status in your domain layer.
+
+Install and CI token notes: [contracts-conventions.md — Node.js](./contracts-conventions.md#nodejs-npm) and [GitHub Actions example](./contracts-conventions.md#github-actions-example).
+
+## Java (ADR 0003, `library=native`)
+
+Coordinates: `com.experiencequality:routine-service-client:1.2.0` and `com.experiencequality:exercise-service-client:1.2.0` from `maven.pkg.github.com`. Requires **Java 17+** (client POM compiles with 17). Token with `read:packages` via `settings.xml` server id **`github-xq-luthor`** (must match the repository id in your POM). Full `pom.xml` / Gradle snippets: [Java (Maven)](./contracts-conventions.md#java-maven).
+
+### Base URL and bearer auth
+
+Native clients do **not** have `setBearerToken`. Use `ApiClient.setRequestInterceptor` with a `Supplier<String>` before constructing API classes. Set the base path on the same `ApiClient`:
+
+```java
+import com.experiencequality.routineservice.api.RoutinesApi;
+import com.experiencequality.routineservice.invoker.ApiClient;
+import com.experiencequality.routineservice.invoker.ApiException;
+import com.experiencequality.routineservice.model.Routine;
+import com.experiencequality.routineservice.model.RoutinePage;
+
+import java.util.UUID;
+import java.util.function.Supplier;
+
+Supplier<String> token = () -> System.getenv("XQ_JWT");
+
+ApiClient routineHttp = new ApiClient();
+routineHttp.setBasePath(System.getenv("XQ_ROUTINE_BASE_URL"));
+routineHttp.setRequestInterceptor(builder -> {
+  String value = token.get();
+  if (value != null && !value.isBlank()) {
+    builder.header("Authorization", "Bearer " + value);
+  }
+});
+
+RoutinesApi routines = new RoutinesApi(routineHttp);
+```
+
+Interceptor and coexistence rules: [Java auth (≥ 1.2.0 native)](./contracts-conventions.md#java-auth-120-native).
+
+### First call — routine-service
+
+```java
+try {
+  RoutinePage page = routines.listRoutines(20, null, false);
+  if (page.getItems() == null || page.getItems().isEmpty()) {
+    return;
+  }
+  UUID routineId = page.getItems().get(0).getId();
+  Routine routine = routines.getRoutine(routineId);
+  System.out.println(routine.getName());
+} catch (ApiException e) {
+  System.err.println(e.getCode() + " " + e.getResponseBody());
+}
+```
+
+### First call — exercise-service
+
+Use a **separate** `ApiClient` (different base URL and package namespace). Only one version of each service artifact may sit on the classpath.
+
+```java
+import com.experiencequality.exerciseservice.api.DefaultApi;
+import com.experiencequality.exerciseservice.invoker.ApiClient;
+import com.experiencequality.exerciseservice.invoker.ApiException;
+import com.experiencequality.exerciseservice.model.ExerciseLogPage;
+
+ApiClient exerciseHttp = new ApiClient();
+exerciseHttp.setBasePath(System.getenv("XQ_EXERCISE_BASE_URL"));
+exerciseHttp.setRequestInterceptor(builder -> {
+  String value = token.get();
+  if (value != null && !value.isBlank()) {
+    builder.header("Authorization", "Bearer " + value);
+  }
+});
+
+DefaultApi exercise = new DefaultApi(exerciseHttp);
+
+try {
+  ExerciseLogPage page =
+      exercise.listExerciseLogs(null, null, "loggedAt", 20, null);
+  System.out.println(page.getItems() != null ? page.getItems().size() : 0);
+} catch (ApiException e) {
+  if (e.getCode() == 401) {
+  }
+  throw e;
+}
+```
+
+### Errors
+
+`ApiException` carries `getCode()`, `getResponseBody()`, and `getResponseHeaders()`. Map JSON bodies to `com.experiencequality.<service>.model.Problem` with your preferred JSON mapper when you need `code` / `violations`.
+
+Frozen **1.0.0** / **1.1.0** Java clients still use okhttp-gson `setBearerToken`; do not use that on **1.2.0** native clients.
