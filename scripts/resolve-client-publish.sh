@@ -63,13 +63,11 @@ esac
 echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' \
   || die "version '$VERSION' is not X.Y.Z"
 
-# Current target only (≥ 1.2.0); do not re-publish superseded dirs.
-node -e '
-const [a,b,c]=process.argv[1].split(".").map(Number);
-const ok=a>1||(a===1&&(b>2||(b===2&&c>=0)));
-process.exit(ok?0:1);
-' "$VERSION" \
-  || die "refusing version '$VERSION' (< 1.2.0); cut a new contract dir instead"
+# Legacy publishable services: refuse superseded dirs below 1.2.0 (see openapi-codegen-legacy.mjs).
+SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+if node "$SCRIPT_DIR/openapi-codegen-legacy.mjs" "$SERVICE" "$VERSION" >/dev/null 2>&1; then
+  die "refusing version '$VERSION' for legacy service '$SERVICE' (< 1.2.0); cut a new contract dir instead"
+fi
 
 case "$ECOSYSTEM" in
   npm)

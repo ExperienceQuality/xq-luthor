@@ -2,8 +2,9 @@
 # gen-openapi-java.sh — generate the committed Java client for an OpenAPI contract.
 #
 # Tooling:
-#   * semver < 1.2.0  → ADR 0001: openapi-generator java library=okhttp-gson (7.26.0)
-#   * semver ≥ 1.2.0  → ADR 0003: openapi-generator java library=native (7.27.0)
+#   * legacy services (routine, exercise, fitness-bff, example) with semver < 1.2.0
+#     → ADR 0001: openapi-generator java library=okhttp-gson (7.26.0)
+#   * otherwise → ADR 0003: openapi-generator java library=native (7.27.0)
 # Consumes openapi/<service>/openapi.yaml directly; no ephemeral database.
 #
 # Resolved pins (bump only via deliberate upgrade PR):
@@ -39,10 +40,7 @@ set -eu
 die() { echo "error: $*" >&2; exit 1; }
 usage() { sed -n '2,/^set -eu/p' "$0" | sed 's/^# \{0,1\}//; s/^#$//' | head -n -1; exit "${1:-2}"; }
 
-# --- version gate (ADR 0003; matches HEY_API_MIN in gen-openapi-nodejs.sh) ---
-NATIVE_MIN="1.2.0"
-
-# --- legacy pins (ADR 0001 / frozen v1.0.0 + v1.1.0) --------------------------
+# --- legacy pins (ADR 0001 / frozen v1.0.0 + v1.1.0 on legacy services) -------
 OGEN_VERSION_LEGACY="7.26.0"
 OGEN_IMAGE_LEGACY="ghcr.io/experiencequality/openapi-generator-cli@sha256:a304ddf1e2e5f24f68fa3153568d6174cea4959d09aa8e3db6d526fd0782326d"
 OGEN_JAR_SHA256_LEGACY="1760050094997b9cc790cc1350be095f15da8c08a996b184d3eadc4ccda5e35e"
@@ -70,19 +68,20 @@ done
 
 [ -n "$SERVICE" ] || die "--service is required"
 [ -n "$VERSION" ] || die "--version is required"
-command -v node >/dev/null 2>&1 || die "node required for NATIVE_MIN semver compare"
+command -v node >/dev/null 2>&1 || die "node required for legacy codegen gate"
 echo "$SERVICE" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$' \
   || die "service name '$SERVICE' is not lowercase kebab-case (docs/contracts-conventions.md)"
 echo "$VERSION" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$' \
   || die "version '$VERSION' is not v-prefixed semver vX.Y.Z"
 ARTIFACT_VERSION="${VERSION#v}"
 
-USE_NATIVE=$(node -e "
-const v = process.argv[1].split(/[.+]/).slice(0,3).map(Number);
-const t = process.argv[2].split('.').map(Number);
-const gte = v[0] > t[0] || (v[0] === t[0] && (v[1] > t[1] || (v[1] === t[1] && v[2] >= t[2])));
-process.exit(gte ? 0 : 1);
-" "$ARTIFACT_VERSION" "$NATIVE_MIN" && echo 1 || echo 0)
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+if node "$SCRIPT_DIR/openapi-codegen-legacy.mjs" "$SERVICE" "$ARTIFACT_VERSION" >/dev/null 2>&1; then
+  USE_NATIVE=0
+else
+  USE_NATIVE=1
+fi
 
 if [ "$USE_NATIVE" = 1 ]; then
   OGEN_VERSION="$OGEN_VERSION_NATIVE"
@@ -98,7 +97,6 @@ fi
 OGEN_JAR_URL="https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/${OGEN_VERSION}/openapi-generator-cli-${OGEN_VERSION}.jar"
 
 # --- paths -------------------------------------------------------------------
-SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(dirname "$SCRIPT_DIR")
 cd "$ROOT"
 

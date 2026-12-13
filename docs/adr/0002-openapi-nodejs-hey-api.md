@@ -22,7 +22,7 @@ client.setConfig({ baseUrl, auth: () => token });
 const { data } = await getRoutine({ path: { routineId } });
 ```
 
-Immutable published dirs `v1.0.0` and `v1.1.0` keep the legacy generator; **contract versions ≥ 1.2.0** use this ADR.
+Immutable dirs under **legacy services** (`routine-service`, `exercise-service`, `fitness-bff`, `example`) with semver **&lt; 1.2.0** keep the legacy generator. **All other services** (including new services starting at `v1.0.0`) use this ADR from their first version; legacy services use it from **≥ 1.2.0**.
 
 ## Decision
 
@@ -33,7 +33,7 @@ Immutable published dirs `v1.0.0` and `v1.1.0` keep the legacy generator; **cont
 | HTTP client | Fetch client bundled inside `@hey-api/openapi-ts` since **v0.73.0**; emitted into generated output under `src/client/`. **Do not** add deprecated `@hey-api/client-fetch` **0.13.1** as a runtime dependency. |
 | TypeScript | **5.9.3** (same pin as legacy pipeline) |
 | CI Node | Exact **Node 24.x** via `actions/setup-node` (`node-version: "24"` in `.github/workflows/validate.yml`) |
-| Version cutoff | Semver **≥ 1.2.0** → hey-api; **&lt; 1.2.0** → ADR 0001 toolchain (unchanged committed output) |
+| Version cutoff | **Legacy services** (above) with semver **&lt; 1.2.0** → ADR 0001; otherwise → hey-api. Gate: `scripts/openapi-codegen-legacy.mjs`. |
 | Published artifact | `tsc` emit to `dist/` (`*.js` + `*.d.ts`); `package.json` `main`/`types`/`exports` point at `dist/` |
 | Package names | Unchanged: `@experiencequality/<service>-client` on GitHub Packages |
 
