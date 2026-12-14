@@ -56,7 +56,7 @@ else
 fi
 
 case "$SERVICE" in
-  routine-service|exercise-service) ;;
+  routine-service|exercise-service|portfolio-service) ;;
   *) die "service '$SERVICE' is not on the publish allowlist" ;;
 esac
 

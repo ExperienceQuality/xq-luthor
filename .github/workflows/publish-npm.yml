@@ -1,6 +1,6 @@
 # Publish @experiencequality/<service>-client to GitHub Packages (npm.pkg.github.com).
 # Explicit only: workflow_dispatch (dry-run by default) or push of tag npm/<service>-client/<semver>.
-# Default allowlist: routine-service, exercise-service (current target). Not example / fitness-bff.
+# Default allowlist: routine-service, exercise-service, portfolio-service. Not example / fitness-bff.
 # Resolve/inventory logic lives in scripts/ (not inline YAML). Issue #15.
 name: publish-npm
 
@@ -14,6 +14,7 @@ on:
         options:
           - routine-service
           - exercise-service
+          - portfolio-service
       version:
         description: Contract semver without v prefix (must match package.json and openapi/<service>/v<version>/nodejs)
         required: true

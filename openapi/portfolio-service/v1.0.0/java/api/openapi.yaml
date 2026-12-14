@@ -1,0 +1,280 @@
+openapi: 3.1.0
+info:
+  description: |
+    Financial portfolio summary for the authenticated principal. v1.0.0 is read-only portfolio valuation and FX conversion metadata.
+  title: Portfolio Service API
+  version: 1.0.0
+servers:
+- url: /
+security:
+- bearerAuth: []
+tags:
+- name: Health
+- name: Portfolio
+paths:
+  /livez:
+    get:
+      operationId: liveness
+      responses:
+        "200":
+          description: Service is alive.
+      security: []
+      tags:
+      - Health
+      x-accepts:
+      - application/json
+  /readyz:
+    get:
+      operationId: readiness
+      responses:
+        "200":
+          description: Service is ready.
+      security: []
+      tags:
+      - Health
+      x-accepts:
+      - application/json
+  /api/v1/portfolio/summary:
+    get:
+      operationId: getPortfolioSummary
+      parameters:
+      - explode: true
+        in: query
+        name: currency
+        required: false
+        schema:
+          default: VND
+          pattern: "^[A-Z]{3,6}$"
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioSummary"
+          description: Portfolio summary as of the latest valuation snapshot.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+      tags:
+      - Portfolio
+      x-accepts:
+      - application/json
+      - application/problem+json
+components:
+  responses:
+    BadRequest:
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+      description: Request validation failed.
+    Unauthorized:
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+      description: "Missing, invalid, expired, or unacceptable access token."
+  schemas:
+    CurrencyCode:
+      pattern: "^[A-Z]{3,6}$"
+      type: string
+    DecimalString:
+      pattern: "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+      type: string
+    PositiveDecimalString:
+      pattern: "^(0\\.[0-9]*[1-9][0-9]*|[1-9][0-9]*(\\.[0-9]+)?)$"
+      type: string
+    Money:
+      example:
+        amount: amount
+        currency: currency
+      properties:
+        amount:
+          pattern: "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          type: string
+        currency:
+          pattern: "^[A-Z]{3,6}$"
+          type: string
+      required:
+      - amount
+      - currency
+    ExchangeRate:
+      example:
+        from: from
+        to: to
+        rate: rate
+      properties:
+        from:
+          pattern: "^[A-Z]{3,6}$"
+          type: string
+        to:
+          pattern: "^[A-Z]{3,6}$"
+          type: string
+        rate:
+          pattern: "^(0\\.[0-9]*[1-9][0-9]*|[1-9][0-9]*(\\.[0-9]+)?)$"
+          type: string
+      required:
+      - from
+      - rate
+      - to
+    PortfolioAssetSummary:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        code: code
+        name: name
+        assetType: assetType
+        units: units
+        unitPrice:
+          amount: amount
+          currency: currency
+        value:
+          amount: amount
+          currency: currency
+        convertedValue:
+          amount: amount
+          currency: currency
+      properties:
+        id:
+          format: uuid
+          type: string
+        code:
+          minLength: 1
+          pattern: .*\S.*
+          type: string
+        name:
+          minLength: 1
+          pattern: .*\S.*
+          type: string
+        assetType:
+          pattern: "^[A-Z][A-Z0-9_]{0,31}$"
+          type: string
+        units:
+          pattern: "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          type: string
+        unitPrice:
+          $ref: "#/components/schemas/Money"
+        value:
+          $ref: "#/components/schemas/Money"
+        convertedValue:
+          $ref: "#/components/schemas/Money"
+      required:
+      - assetType
+      - code
+      - convertedValue
+      - id
+      - name
+      - unitPrice
+      - units
+      - value
+    PortfolioSummary:
+      example:
+        asOf: 2000-01-23T04:56:07.000+00:00
+        totalValue:
+          amount: amount
+          currency: currency
+        assetCount: 0
+        exchangeRates:
+        - from: from
+          to: to
+          rate: rate
+        - from: from
+          to: to
+          rate: rate
+        assets:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          code: code
+          name: name
+          assetType: assetType
+          units: units
+          unitPrice:
+            amount: amount
+            currency: currency
+          value:
+            amount: amount
+            currency: currency
+          convertedValue:
+            amount: amount
+            currency: currency
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          code: code
+          name: name
+          assetType: assetType
+          units: units
+          unitPrice:
+            amount: amount
+            currency: currency
+          value:
+            amount: amount
+            currency: currency
+          convertedValue:
+            amount: amount
+            currency: currency
+      properties:
+        asOf:
+          format: date-time
+          type: string
+        totalValue:
+          $ref: "#/components/schemas/Money"
+        assetCount:
+          minimum: 0
+          type: integer
+        exchangeRates:
+          items:
+            $ref: "#/components/schemas/ExchangeRate"
+          type: array
+          default: null
+        assets:
+          items:
+            $ref: "#/components/schemas/PortfolioAssetSummary"
+          type: array
+          default: null
+      required:
+      - asOf
+      - assetCount
+      - assets
+      - exchangeRates
+      - totalValue
+    Problem:
+      properties:
+        type:
+          format: uri-reference
+          type: string
+        title:
+          type: string
+        status:
+          maximum: 599
+          minimum: 400
+          type: integer
+        detail:
+          type: string
+        code:
+          type: string
+        violations:
+          items:
+            $ref: "#/components/schemas/Problem_violations_inner"
+          type: array
+          default: null
+      required:
+      - code
+      - detail
+      - status
+      - title
+      - type
+    Problem_violations_inner:
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+      required:
+      - field
+      - message
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http
+

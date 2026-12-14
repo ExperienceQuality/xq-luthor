@@ -25,6 +25,7 @@ Database schema and DB clients are **not** owned by this repo. Canonical DDL and
 |---------|----------------|------------------------|
 | `routine-service` | **`1.2.0`** | `1.0.0`, `1.1.0` |
 | `exercise-service` | **`1.3.0`** | `1.0.0`, `1.1.0`, `1.2.0` |
+| `portfolio-service` | **`1.0.0`** | — |
 | `example` | *(none — template only)* | `1.0.0` (history only; not a target) |
 
 Supersession: **routine-service** `1.0.0` → `1.1.0` → **`1.2.0` (current)**; **exercise-service** `1.0.0` → `1.1.0` → `1.2.0` → **`1.3.0` (current)**. `1.2.0` is the multi-user JWT target (snapshots, cursor pagination, `exerciseNames`, required fields) plus exercise `POST /api/v1/exercise-logs` **409**. Exercise **`1.3.0`** adds OpenAPI `tags` only (HTTP unchanged); Java **`ExerciseLogsApi`** replaces **`DefaultApi`** from `1.2.0`. **Codegen:** legacy services above keep openapi-fetch / okhttp-gson only for semver **&lt; 1.2.0**; they use [ADR 0002](./adr/0002-openapi-nodejs-hey-api.md) / [ADR 0003](./adr/0003-openapi-java-native.md) from **≥ 1.2.0**. **New services** use ADR 0002 + 0003 from **v1.0.0** (`scripts/openapi-codegen-legacy.mjs`). New work depends on each service’s **current target** row above, not `example` or older dirs.
@@ -112,7 +113,7 @@ Example: do not strip `listRoutines` from `openapi/routine-service/v1.1.0/`; int
 
   For OpenAPI clients, `<semver>` is the contract version dir minus the `v` prefix. `<service>` is kebab-case (`routine-service`, `exercise-service`). Do **not** put `@experiencequality/` or `com.experiencequality:` in the tag.
 
-- **Default publish allowlist:** `routine-service` and `exercise-service` only (current target). Do not publish `example` (template) or `fitness-bff` via these workflows. Superseded `1.0.0` / `1.1.0` dirs stay immutable history — cut a new version dir instead of re-tagging them.
+- **Default publish allowlist:** `routine-service`, `exercise-service`, and `portfolio-service`. Do not publish `example` (template) or `fitness-bff` via these workflows. Superseded dirs stay immutable history — cut a new version dir instead of re-tagging them.
 - Auth for publish: repo `GITHUB_TOKEN` with `permissions: packages: write`. Nothing goes to npmjs or Maven Central.
 - **Maven server ids:** generated POMs use `distributionManagement` repository `id` **`github`**. Publish workflows must use that id (`actions/setup-java` `server-id: github`). Consumer install docs use a separate id (`github-xq-luthor`) — that is intentional; do not “fix” one to match the other without a product decision.
 
