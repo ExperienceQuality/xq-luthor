@@ -1,6 +1,6 @@
 # Client release checklist
 
-Repeatable steps to ship OpenAPI clients from **xq-luthor**. Prefer the [current target](./contracts-conventions.md#current-target) (**routine-service `1.2.0`**, **exercise-service `1.3.0`**). Supported publish languages: **Node** and **Java** only (Python is not supported). Detailed install and registry notes: [Distribution](./contracts-conventions.md#distribution) / [Consuming clients](./contracts-conventions.md#consuming-clients).
+Repeatable steps to ship OpenAPI clients from **xq-luthor**. Prefer the [current target](./contracts-conventions.md#current-target) (**routine-service `1.2.0`**, **exercise-service `1.3.0`**, **portfolio-service `1.0.0`**). Supported publish languages: **Node** and **Java** only — Python clients are not generated from this repo. Detailed install and registry notes: [Distribution](./contracts-conventions.md#distribution) / [Consuming clients](./contracts-conventions.md#consuming-clients).
 
 Related: ADR 0002 (Node hey-api), ADR 0003 (Java native), publish workflows from GH #15.
 
@@ -47,7 +47,7 @@ Workflows: `.github/workflows/publish-npm.yml`, `.github/workflows/publish-maven
 
 - Mutate, regenerate, or delete a **published** version directory (`v1.0.0`, `v1.1.0`, …) in place — immutability ([contracts conventions](./contracts-conventions.md#versioning)).
 - Release clients without the matching contract+regen PR on `master`.
-- Publish **Python** clients (unsupported) or cut new `py/…` releases from this repo.
+- Publish or regenerate **Python** clients from this repo (removed; historical `py/…` release assets only).
 - Publish **`xq-db-client` / `db-client`** from this repo (deprecated here; DB clients live in **xq-db**, GH #11).
 - Publish TypeScript clients with the **pre–ADR 0002** openapi-fetch call shape as the current target — for ≥ **1.2.0** ship hey-api compiled **`dist/`** (JS + `.d.ts`). ADR 0002 / #10 already landed; do not treat 1.1.0 as the new target.
 - Regenerate or republish **`1.0.0` / `1.1.0` Node** clients with the hey-api toolchain (or **`1.0.0` / `1.1.0` Java** with `library=native`) — those dirs stay on the frozen generators.

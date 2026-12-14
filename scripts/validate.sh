@@ -5,10 +5,10 @@
 # Check 1 -- contract lint:
 #   * every openapi/<service>/openapi.yaml is a valid OpenAPI 3.x spec
 #     (pinned validator: openapi-spec-validator==0.7.2 via `uv tool run`;
-#     pin also recorded in pipeline/python/requirements-pins.txt)
+#     pin: SPEC_VALIDATOR_VERSION below)
 #   * <service> dir name is lowercase kebab-case
 #   * info.version has a matching v<info.version>/ dir containing
-#     {nodejs,python,java}/ subdirectories
+#     {nodejs,java}/ subdirectories
 #
 # Check 2 -- legacy codegen gate (issue #49):
 #   * scripts/check-openapi-codegen-legacy.sh asserts openapi-codegen-legacy.mjs
@@ -79,7 +79,7 @@ for SPEC in openapi/*/openapi.yaml; do
     VERSION_DIR="$SERVICE_DIR/v$INFO_VERSION"
     [ -d "$VERSION_DIR" ] \
         || die "info.version $INFO_VERSION in $SPEC has no matching dir $VERSION_DIR"
-    for lang in nodejs python java; do
+    for lang in nodejs java; do
         [ -d "$VERSION_DIR/$lang" ] \
             || die "missing generated dir $VERSION_DIR/$lang"
     done
@@ -101,7 +101,6 @@ say "regenerating clients (regen-diff check)"
 while IFS="$(printf '\t')" read -r SERVICE VERSION; do
     [ -n "$SERVICE" ] || continue
     ./scripts/gen-openapi-nodejs.sh --service "$SERVICE" --version "$VERSION"
-    ./scripts/gen-openapi-python.sh --service "$SERVICE" --version "$VERSION" --force
     ./scripts/gen-openapi-java.sh --service "$SERVICE" --version "$VERSION"
 done < "$PAIRS_FILE"
 

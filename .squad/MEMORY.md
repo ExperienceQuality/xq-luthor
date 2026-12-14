@@ -4,10 +4,10 @@ This file holds canonical, human-readable knowledge for the repository. Update i
 
 ## Repository map
 
-`xq-luthor` is a contract-first hub for **OpenAPI only**. Hand-authored contracts are the source of truth; generated API clients for `nodejs`, `python`, and `java` are committed alongside them so consumers need no codegen toolchain. Database schema and DB clients live in **xq-db** (decision 2026-11-25, GH issue #11).
+`xq-luthor` is a contract-first hub for **OpenAPI only**. Hand-authored contracts are the source of truth; generated API clients for `nodejs` and `java` are committed alongside them so consumers need no codegen toolchain. Database schema and DB clients live in **xq-db** (decision 2026-11-25, GH issue #11). Python OpenAPI clients were removed from the repo (2026-12-14); historical `py/…` GitHub Release wheels remain immutable.
 
 - `openapi/<service_name>/openapi.yaml` — hand-authored OpenAPI contract per service (e.g. `openapi/example/openapi.yaml`).
-- `openapi/<service_name>/<vX.Y.Z>/{nodejs,python,java}/` — generated clients, versioned per contract version.
+- `openapi/<service_name>/<vX.Y.Z>/{nodejs,java}/` — generated clients, versioned per contract version.
 - `docs/contracts-conventions.md` — contract naming/versioning/authorship rules.
 - `docs/adr/0001-codegen-tools.md` — OpenAPI codegen tool selection ADR.
 - `tasks/plan.md`, `tasks/todo.md` — historical implementation plan (includes retired DB pipeline tasks).
@@ -33,21 +33,20 @@ Squad rules:
 ## Architecture
 
 - OpenAPI contracts authored and versioned in this repo — not synced from elsewhere.
-- One OpenAPI codegen pipeline per language (nodejs, python, java), parameterized by service and version dir.
+- OpenAPI codegen pipelines: **nodejs** and **java**, parameterized by service and version dir.
 - Codegen tool picks:
-  - OpenAPI → nodejs **&lt; 1.2.0**: ADR 0001 — `openapi-typescript` + `openapi-fetch`, `createClient()`.
-  - OpenAPI → nodejs **≥ 1.2.0**: ADR 0002 (accepted) — `@hey-api/openapi-ts` flat SDK + compiled `dist/`.
-- Current target contracts: **routine-service / exercise-service `1.2.0`** (GH #12). `v1.0.0` / `v1.1.0` dirs immutable. fitness-bff left alone for now (#18).
+  - OpenAPI → nodejs **&lt; 1.2.0** (legacy services only): ADR 0001 — `openapi-typescript` + `openapi-fetch`, `createClient()`.
+  - OpenAPI → nodejs **≥ 1.2.0** (and new services from v1.0.0): ADR 0002 — `@hey-api/openapi-ts` flat SDK + compiled `dist/`.
+  - OpenAPI → java: ADR 0001 okhttp-gson on legacy-service dirs **&lt; 1.2.0**; ADR 0003 `library=native` otherwise (`scripts/openapi-codegen-legacy.mjs`).
+- Current targets include **routine-service `1.2.0`**, **exercise-service `1.3.0`**, **portfolio-service `1.0.0`**. `v1.0.0` / `v1.1.0` dirs immutable. `example` template-only; `fitness-bff` out of default publish cut.
 - Versioning policy (GH #13): MAJOR/MINOR/PATCH + breaking list in `docs/contracts-conventions.md`; generator/call-shape change is client-breaking and never applied in place to a published version dir.
-  - OpenAPI → python: `openapi-python-client`, direct.
-  - OpenAPI → java: `openapi-generator` `java` generator with `library=okhttp-gson` (no Spring dependency), direct.
-- Determinism requires pinning all of: tool version (recorded in a committed lockfile/manifest), JDK/Node/Python versions.
-- Distribution: nodejs → npm on GitHub Packages; java → Maven on GitHub Packages; python → GitHub Release wheels (tags `py/<package>/<semver>`).
+- Determinism requires pinning: tool version (lockfiles/manifests), Node and JDK versions.
+- Distribution: nodejs → npm on GitHub Packages; java → Maven on GitHub Packages.
 
 ## Testing strategy
 
 - Task 8: contract validation gate — lint OpenAPI contracts on change and diff a fresh regeneration against committed output (`scripts/validate.sh`, CI `validate.yml`).
-- Generated nodejs clients verified by compile (`npm`/`tsc`); python by clean import; java by `javac`/`mvn` (per `tasks/todo.md`).
+- Generated nodejs clients verified by compile (`npm`/`tsc`); java by `mvn -B -DskipTests compile` in CI.
 
 ## Lessons
 

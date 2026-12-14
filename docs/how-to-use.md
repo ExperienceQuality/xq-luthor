@@ -18,7 +18,7 @@ For tag scheme, publish procedures, and full registry snippets, see [contracts-c
 
 Details and examples: [contracts-conventions.md — Versioning](./contracts-conventions.md#versioning).
 
-**Python:** not on the supported publish checklist today; release procedure in conventions may change after a product decision. Do not plan production installs on Python clients until then.
+**Python:** not supported from **xq-luthor** (no generated `python/` trees; no new `py/…` releases). Legacy wheels on GitHub Releases are historical only.
 
 ## Node.js (ADR 0002)
 
