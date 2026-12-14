@@ -2,8 +2,9 @@
 # gen-openapi-nodejs.sh — generate the nodejs (TypeScript) client for one OpenAPI
 # contract.
 #
-#   * semver < 1.2.0  → ADR 0001: openapi-typescript + openapi-fetch (legacy)
-#   * semver >= 1.2.0 → ADR 0002: @hey-api/openapi-ts (flat SDK + Fetch client)
+#   * legacy services (routine, exercise, fitness-bff, example) with semver < 1.2.0
+#     → ADR 0001: openapi-typescript + openapi-fetch
+#   * otherwise → ADR 0002: @hey-api/openapi-ts (flat SDK + Fetch client)
 #
 # Usage: scripts/gen-openapi-nodejs.sh --service NAME --version vX.Y.Z
 #
@@ -45,8 +46,6 @@ PKG_VERSION=${VERSION#v}
 SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 ROOT_DIR=$(CDPATH='' cd -- "$SCRIPT_DIR/.." && pwd)
 PIPELINE_DIR="$ROOT_DIR/pipeline/nodejs"
-HEY_API_MIN="1.2.0"
-
 SPEC="$ROOT_DIR/openapi/$SERVICE/openapi.yaml"
 if [ ! -f "$SPEC" ]; then
   echo "error: contract not found: $SPEC" >&2
@@ -63,12 +62,11 @@ if [ "$SPEC_VERSION" != "$PKG_VERSION" ]; then
   exit 1
 fi
 
-USE_HEY_API=$(node -e "
-const v = process.argv[1].split(/[.+]/).slice(0,3).map(Number);
-const t = process.argv[2].split('.').map(Number);
-const gte = v[0] > t[0] || (v[0] === t[0] && (v[1] > t[1] || (v[1] === t[1] && v[2] >= t[2])));
-process.exit(gte ? 0 : 1);
-" "$PKG_VERSION" "$HEY_API_MIN" && echo 1 || echo 0)
+if node "$SCRIPT_DIR/openapi-codegen-legacy.mjs" "$SERVICE" "$PKG_VERSION" >/dev/null 2>&1; then
+  USE_HEY_API=0
+else
+  USE_HEY_API=1
+fi
 
 if [ ! -d "$PIPELINE_DIR/node_modules" ]; then
   echo "installing pinned pipeline toolchain (npm ci) ..." >&2

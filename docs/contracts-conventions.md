@@ -27,7 +27,7 @@ Database schema and DB clients are **not** owned by this repo. Canonical DDL and
 | `exercise-service` | **`1.3.0`** | `1.0.0`, `1.1.0`, `1.2.0` |
 | `example` | *(none — template only)* | `1.0.0` (history only; not a target) |
 
-Supersession: **routine-service** `1.0.0` → `1.1.0` → **`1.2.0` (current)**; **exercise-service** `1.0.0` → `1.1.0` → `1.2.0` → **`1.3.0` (current)**. `1.2.0` is the multi-user JWT target (snapshots, cursor pagination, `exerciseNames`, required fields) plus exercise `POST /api/v1/exercise-logs` **409**. Exercise **`1.3.0`** adds OpenAPI `tags` only (HTTP unchanged); Java **`ExerciseLogsApi`** replaces **`DefaultApi`** from `1.2.0`. Node clients for ≥ 1.2.0 use [ADR 0002](./adr/0002-openapi-nodejs-hey-api.md). Java clients for ≥ 1.2.0 use [ADR 0003](./adr/0003-openapi-java-native.md) (`library=native`); frozen `v1.0.0` / `v1.1.0` stay on okhttp-gson. New work depends on each service’s **current target** row above, not `example` or older dirs.
+Supersession: **routine-service** `1.0.0` → `1.1.0` → **`1.2.0` (current)**; **exercise-service** `1.0.0` → `1.1.0` → `1.2.0` → **`1.3.0` (current)**. `1.2.0` is the multi-user JWT target (snapshots, cursor pagination, `exerciseNames`, required fields) plus exercise `POST /api/v1/exercise-logs` **409**. Exercise **`1.3.0`** adds OpenAPI `tags` only (HTTP unchanged); Java **`ExerciseLogsApi`** replaces **`DefaultApi`** from `1.2.0`. **Codegen:** legacy services above keep openapi-fetch / okhttp-gson only for semver **&lt; 1.2.0**; they use [ADR 0002](./adr/0002-openapi-nodejs-hey-api.md) / [ADR 0003](./adr/0003-openapi-java-native.md) from **≥ 1.2.0**. **New services** use ADR 0002 + 0003 from **v1.0.0** (`scripts/openapi-codegen-legacy.mjs`). New work depends on each service’s **current target** row above, not `example` or older dirs.
 
 ### Semver bumps (when to cut a new dir)
 
@@ -57,7 +57,7 @@ Treat any of the following as **breaking** for that service’s consumers (→ *
 **Client / generator (language-specific)**
 
 - A **generator or call-shape change** is a **client breaking change for that language**, even when the HTTP contract is unchanged. Example: switching TypeScript from openapi-fetch `client.GET("/path")` to `@hey-api/openapi-ts` flat `getRoutine(...)` ([ADR 0002](./adr/0002-openapi-nodejs-hey-api.md) / issue #10); switching Java from okhttp-gson `setBearerToken` to native `setRequestInterceptor` ([ADR 0003](./adr/0003-openapi-java-native.md) / issue #23).
-- **Do not** apply a new generator or call shape in place to a published version dir (`v1.0.0`, `v1.1.0`, …). Ship the new shape only under a new version dir (for TypeScript and Java, contract semver ≥ **1.2.0**).
+- **Do not** apply a new generator or call shape in place to a published version dir (`v1.0.0`, `v1.1.0`, …). Ship the new shape only under a new version dir. On **legacy services** (`routine-service`, `exercise-service`, `fitness-bff`, `example`), modern TypeScript/Java toolchains start at semver **≥ 1.2.0**; **new services** use modern toolchains from **v1.0.0** (`scripts/openapi-codegen-legacy.mjs`).
 - Python keeps its existing generator unless a separate ADR changes it; the same immutability rule applies.
 
 ### Deprecation

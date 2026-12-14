@@ -19,17 +19,15 @@
 # YAML; consumer-facing renames still surface via operationId / properties.
 #
 # Generator/call-shape gate:
-#   Published nodejs trees with semver < 1.2.0 must stay on the ADR 0001
-#   (openapi-fetch) shape; semver >= 1.2.0 must use ADR 0002 (@hey-api/openapi-ts).
-#   Applying hey-api under v1.0.0/v1.1.0 (or legacy under >=1.2.0) fails.
+#   Legacy services (routine, exercise, fitness-bff, example) with semver < 1.2.0
+#   must stay on ADR 0001 (openapi-fetch). All other trees use ADR 0002 (hey-api).
+#   Swapping shapes in a published dir fails.
 #
 # Usage: scripts/check-openapi-breaking.sh
 # Deps: node (semver sort), uv + PyYAML 6.0.2 (via `uv run --no-project --with`).
 set -eu
 
 PYYAML_VERSION="6.0.2"
-HEY_API_MIN="1.2.0"
-
 die() { echo "error: $*" >&2; exit 1; }
 say() { echo "==> $*" >&2; }
 
@@ -121,19 +119,25 @@ for NODE_PKG in openapi/*/v*/nodejs/package.json; do
         HAS_LEGACY=1
     fi
 
-    if semver_gte "$BARE" "$HEY_API_MIN"; then
+    if node "$SCRIPT_DIR/openapi-codegen-legacy.mjs" "$SERVICE" "$BARE" >/dev/null 2>&1; then
+        USE_LEGACY=1
+    else
+        USE_LEGACY=0
+    fi
+
+    if [ "$USE_LEGACY" -eq 0 ]; then
         if [ "$HAS_HEY" -ne 1 ]; then
-            die "$SERVICE $VER_BASE/nodejs: expected ADR 0002 (@hey-api/openapi-ts) call shape for semver >= $HEY_API_MIN"
+            die "$SERVICE $VER_BASE/nodejs: expected ADR 0002 (@hey-api/openapi-ts) call shape (modern codegen)"
         fi
-        if [ "$HAS_LEGACY" -eq 1 ] && [ "$HAS_HEY" -ne 1 ]; then
-            die "$SERVICE $VER_BASE/nodejs: legacy openapi-fetch markers without hey-api for semver >= $HEY_API_MIN"
+        if [ "$HAS_LEGACY" -eq 1 ]; then
+            die "$SERVICE $VER_BASE/nodejs: mixed legacy openapi-fetch and hey-api markers (modern codegen)"
         fi
     else
         if [ "$HAS_HEY" -eq 1 ]; then
-            die "$SERVICE $VER_BASE/nodejs: hey-api/call-shape change applied to published version < $HEY_API_MIN (cut a new version dir instead; see docs/contracts-conventions.md Versioning)"
+            die "$SERVICE $VER_BASE/nodejs: hey-api/call-shape change applied to legacy-service version dir (cut a new version dir instead; see docs/contracts-conventions.md Versioning)"
         fi
         if [ "$HAS_LEGACY" -ne 1 ]; then
-            die "$SERVICE $VER_BASE/nodejs: expected ADR 0001 (openapi-fetch) call shape for semver < $HEY_API_MIN"
+            die "$SERVICE $VER_BASE/nodejs: expected ADR 0001 (openapi-fetch) call shape for legacy service with semver < 1.2.0"
         fi
     fi
 done

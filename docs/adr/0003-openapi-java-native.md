@@ -2,15 +2,13 @@
 
 Status: Accepted — approved by David Châu 2026-11-27 18:28 Asia/Saigon (GH issue #23 / #28).
 
-Supersedes: ADR 0001, **OpenAPI → java** cell only (`library=okhttp-gson`), for contract semver **≥ 1.2.0**.
+Supersedes: ADR 0001, **OpenAPI → java** cell only (`library=okhttp-gson`), wherever modern codegen applies (see version cutoff).
 
 ## Context
 
-ADR 0001 selected openapi-generator `java` with `library=okhttp-gson` (OkHttp + Gson, no Spring). That remains correct for the immutable published dirs `v1.0.0` and `v1.1.0`.
+ADR 0001 selected openapi-generator `java` with `library=okhttp-gson` (OkHttp + Gson, no Spring). That remains correct for immutable dirs under **legacy services** (`routine-service`, `exercise-service`, `fitness-bff`, `example`) with semver **&lt; 1.2.0**.
 
-For **contract versions ≥ 1.2.0**, consumers benefit from the JDK `HttpClient` + Jackson path (`library=native`): fewer third-party HTTP deps, Jackson 3 alignment, and auth via a request interceptor without Spring or custom templates. The committed `v1.2.0/java` trees from the 1.2.0 cut still used okhttp-gson and must be regenerated once under this ADR (sibling issues under #23); those 1.2.0 Java artifacts were never published, so immutability is not violated.
-
-Immutable dirs `v1.0.0` and `v1.1.0` keep the ADR 0001 okhttp-gson generator; **`NATIVE_MIN=1.2.0`** gates the switch (same cutoff as ADR 0002 for nodejs).
+Elsewhere, consumers benefit from the JDK `HttpClient` + Jackson path (`library=native`): fewer third-party HTTP deps, Jackson 3 alignment, and auth via a request interceptor without Spring or custom templates. New services use native from **v1.0.0**; legacy services use it from **≥ 1.2.0**. Gate: `scripts/openapi-codegen-legacy.mjs` (same rule as ADR 0002 nodejs). The committed `v1.2.0/java` trees from the 1.2.0 cut still used okhttp-gson and were regenerated under this ADR (sibling issues under #23); those 1.2.0 Java artifacts were never published, so immutability is not violated.
 
 ## Decision
 
@@ -20,7 +18,7 @@ Immutable dirs `v1.0.0` and `v1.1.0` keep the ADR 0001 okhttp-gson generator; **
 | Generator version | **7.27.0** |
 | Image pin | `ghcr.io/experiencequality/openapi-generator-cli@sha256:949efd0d5cf3c093ef169887b2ebe0879ee2e8074b6476264232ce4fd8ef46d0` |
 | Jar sha256 | `db9c4b738727698748746144394cb7ee96512fe50166555baaeeca9311ee1dba` |
-| Version cutoff | Semver **≥ 1.2.0** → native (`NATIVE_MIN=1.2.0`); **&lt; 1.2.0** → ADR 0001 okhttp-gson / generator **7.26.0** (unchanged committed output) |
+| Version cutoff | **Legacy services** (above) with semver **&lt; 1.2.0** → ADR 0001 okhttp-gson / **7.26.0**; otherwise → native. Gate: `scripts/openapi-codegen-legacy.mjs`. |
 | Generator flags | `useJakartaEe`, `useJspecify`, `useJackson3`, `openApiNullable`, `hideGenerationTimestamp`, `dateLibrary=java8` |
 | Target / CI JDK | Generated client targets **Java 17**; CI compiles with **JDK 21** |
 | Auth | `setRequestInterceptor` + `Supplier<String>` bearer injection — **no Spring**, **no custom templates** |
@@ -37,7 +35,7 @@ Tool pins live in `scripts/gen-openapi-java.sh` (image digest + jar hash) once s
 - Native HttpClient + Jackson 3 reduces OkHttp/Gson coupling for ≥ 1.2.0 consumers.
 - Interceptor-based auth stays framework-agnostic (no Spring RestClient / WebClient lock-in).
 - Older immutable version dirs stay on okhttp-gson / 7.26.0; validation gate unchanged for `v1.0.0` / `v1.1.0`.
-- Cutoff matches ADR 0002 (`NATIVE_MIN=1.2.0` / nodejs hey-api gate).
+- Cutoff matches ADR 0002 (`openapi-codegen-legacy.mjs` / nodejs hey-api gate).
 
 **Negative**
 
