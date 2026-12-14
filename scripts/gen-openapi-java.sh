@@ -8,13 +8,13 @@
 # Consumes openapi/<service>/openapi.yaml directly; no ephemeral database.
 #
 # Resolved pins (bump only via deliberate upgrade PR):
-#   Native (≥ 1.2.0):
+#   Native (modern path; see openapi-codegen-legacy.mjs):
 #     Generator : openapi-generator-cli 7.27.0
 #     Image     : ghcr.io/experiencequality/openapi-generator-cli
 #                 @sha256:949efd0d5cf3c093ef169887b2ebe0879ee2e8074b6476264232ce4fd8ef46d0
 #                 (mirrored by .github/workflows/mirror-images.yml; see pipeline/java/pins.txt)
 #     Jar sha256: db9c4b738727698748746144394cb7ee96512fe50166555baaeeca9311ee1dba
-#   Legacy (< 1.2.0):
+#   Legacy (listed legacy services with semver < 1.2.0):
 #     Generator : openapi-generator-cli 7.26.0
 #     Image     : ghcr.io/experiencequality/openapi-generator-cli
 #                 @sha256:a304ddf1e2e5f24f68fa3153568d6174cea4959d09aa8e3db6d526fd0782326d

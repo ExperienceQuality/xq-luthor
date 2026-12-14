@@ -10,20 +10,23 @@
 #   * info.version has a matching v<info.version>/ dir containing
 #     {nodejs,python,java}/ subdirectories
 #
-# Check 2 -- OpenAPI breaking-change gate (issue #16):
+# Check 2 -- legacy codegen gate (issue #49):
+#   * scripts/check-openapi-codegen-legacy.sh asserts openapi-codegen-legacy.mjs
+#
+# Check 3 -- OpenAPI breaking-change gate (issue #16):
 #   * scripts/check-openapi-breaking.sh compares each current contract to the
 #     previously published version (largest v* < info.version) and fails on
 #     breaking deltas unless MAJOR was bumped; also guards generator/call-shape
 #     immutability on published version dirs.
 #
-# Check 3 -- regeneration-diff:
+# Check 4 -- regeneration-diff:
 #   * re-run all gen-openapi-*.sh pipelines against the current contracts
 #     (the v<info.version> dir of each service)
 #   * `git diff --exit-code -- openapi/` must be empty and
 #     `git status --porcelain` must show no untracked files under openapi/.
 #     Any diff or untracked file = committed output drifted from the contract.
 #
-# Check 4 -- Java client compile (issue #26 / ADR 0003):
+# Check 5 -- Java client compile (issue #26 / ADR 0003):
 #   * for each current openapi/<service>/v<info.version>/java tree discovered
 #     in check 1, run `mvn -B -DskipTests compile` (JDK 21 in CI)
 #   * fails on any compile error; does not patch pom compiler target
@@ -84,11 +87,15 @@ for SPEC in openapi/*/openapi.yaml; do
     printf '%s\t%s\n' "$SERVICE" "v$INFO_VERSION" >> "$PAIRS_FILE"
 done
 
-# --- Check 2: OpenAPI breaking-change gate -----------------------------------
+# --- Check 2: legacy codegen gate matrix -------------------------------------
+say "checking openapi-codegen-legacy gate matrix"
+"$SCRIPT_DIR/check-openapi-codegen-legacy.sh"
+
+# --- Check 3: OpenAPI breaking-change gate -----------------------------------
 say "checking OpenAPI breaking changes"
 "$SCRIPT_DIR/check-openapi-breaking.sh"
 
-# --- Check 3: regeneration-diff ----------------------------------------------
+# --- Check 4: regeneration-diff ----------------------------------------------
 say "regenerating clients (regen-diff check)"
 
 while IFS="$(printf '\t')" read -r SERVICE VERSION; do
@@ -115,7 +122,7 @@ if [ -n "$UNTRACKED" ]; then
     die "untracked files under openapi/; commit regenerated output or remove strays"
 fi
 
-# --- Check 4: Java client compile (JDK 21 in CI) -----------------------------
+# --- Check 5: Java client compile (JDK 21 in CI) -----------------------------
 say "compiling Java clients (mvn -B -DskipTests compile)"
 command -v mvn >/dev/null 2>&1 || die "mvn not found on PATH"
 

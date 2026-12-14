@@ -28,8 +28,6 @@
 set -eu
 
 PYYAML_VERSION="6.0.2"
-HEY_API_MIN="1.2.0"
-
 die() { echo "error: $*" >&2; exit 1; }
 say() { echo "==> $*" >&2; }
 
@@ -131,15 +129,15 @@ for NODE_PKG in openapi/*/v*/nodejs/package.json; do
         if [ "$HAS_HEY" -ne 1 ]; then
             die "$SERVICE $VER_BASE/nodejs: expected ADR 0002 (@hey-api/openapi-ts) call shape (modern codegen)"
         fi
-        if [ "$HAS_LEGACY" -eq 1 ] && [ "$HAS_HEY" -ne 1 ]; then
-            die "$SERVICE $VER_BASE/nodejs: legacy openapi-fetch markers without hey-api (modern codegen)"
+        if [ "$HAS_LEGACY" -eq 1 ]; then
+            die "$SERVICE $VER_BASE/nodejs: mixed legacy openapi-fetch and hey-api markers (modern codegen)"
         fi
     else
         if [ "$HAS_HEY" -eq 1 ]; then
             die "$SERVICE $VER_BASE/nodejs: hey-api/call-shape change applied to legacy-service version dir (cut a new version dir instead; see docs/contracts-conventions.md Versioning)"
         fi
         if [ "$HAS_LEGACY" -ne 1 ]; then
-            die "$SERVICE $VER_BASE/nodejs: expected ADR 0001 (openapi-fetch) call shape for legacy service < $HEY_API_MIN"
+            die "$SERVICE $VER_BASE/nodejs: expected ADR 0001 (openapi-fetch) call shape for legacy service with semver < 1.2.0"
         fi
     fi
 done
