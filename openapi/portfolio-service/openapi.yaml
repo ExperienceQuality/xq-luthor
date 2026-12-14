@@ -1,0 +1,146 @@
+openapi: 3.1.0
+info:
+  title: Portfolio Service API
+  version: "1.0.0"
+  description: >
+    Financial portfolio summary for the authenticated principal. v1.0.0 is
+    read-only portfolio valuation and FX conversion metadata.
+servers:
+  - url: /
+security:
+  - bearerAuth: []
+tags:
+  - name: Health
+  - name: Portfolio
+paths:
+  /livez:
+    get:
+      tags: [Health]
+      operationId: liveness
+      security: []
+      responses:
+        '200': { description: Service is alive. }
+  /readyz:
+    get:
+      tags: [Health]
+      operationId: readiness
+      security: []
+      responses:
+        '200': { description: Service is ready. }
+  /api/v1/portfolio/summary:
+    get:
+      tags: [Portfolio]
+      operationId: getPortfolioSummary
+      parameters:
+        - name: currency
+          in: query
+          schema:
+            type: string
+            pattern: '^[A-Z]{3,6}$'
+            default: VND
+      responses:
+        '200':
+          description: Portfolio summary as of the latest valuation snapshot.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PortfolioSummary' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CurrencyCode:
+      type: string
+      pattern: '^[A-Z]{3,6}$'
+    DecimalString:
+      type: string
+      pattern: '^-?(0|[1-9][0-9]*)(\.[0-9]+)?$'
+    PositiveDecimalString:
+      type: string
+      pattern: '^(0\.[0-9]*[1-9][0-9]*|[1-9][0-9]*(\.[0-9]+)?)$'
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { $ref: '#/components/schemas/DecimalString' }
+        currency: { $ref: '#/components/schemas/CurrencyCode' }
+    ExchangeRate:
+      type: object
+      required: [from, to, rate]
+      properties:
+        from: { $ref: '#/components/schemas/CurrencyCode' }
+        to: { $ref: '#/components/schemas/CurrencyCode' }
+        rate: { $ref: '#/components/schemas/PositiveDecimalString' }
+    PortfolioAssetSummary:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - assetType
+        - units
+        - unitPrice
+        - value
+        - convertedValue
+      properties:
+        id: { type: string, format: uuid }
+        code:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+        name:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+        assetType:
+          type: string
+          pattern: '^[A-Z][A-Z0-9_]{0,31}$'
+        units: { $ref: '#/components/schemas/DecimalString' }
+        unitPrice: { $ref: '#/components/schemas/Money' }
+        value: { $ref: '#/components/schemas/Money' }
+        convertedValue: { $ref: '#/components/schemas/Money' }
+    PortfolioSummary:
+      type: object
+      required: [asOf, totalValue, assetCount, exchangeRates, assets]
+      properties:
+        asOf: { type: string, format: date-time }
+        totalValue: { $ref: '#/components/schemas/Money' }
+        assetCount: { type: integer, minimum: 0 }
+        exchangeRates:
+          type: array
+          items: { $ref: '#/components/schemas/ExchangeRate' }
+        assets:
+          type: array
+          items: { $ref: '#/components/schemas/PortfolioAssetSummary' }
+    Problem:
+      type: object
+      required: [type, title, status, detail, code]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        detail: { type: string }
+        code: { type: string }
+        violations:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }
+  responses:
+    BadRequest:
+      description: Request validation failed.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Missing, invalid, expired, or unacceptable access token.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

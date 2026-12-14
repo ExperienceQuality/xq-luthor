@@ -1,6 +1,6 @@
 # Publish com.experiencequality:<service>-client to GitHub Packages (maven.pkg.github.com).
 # Explicit only: workflow_dispatch (dry-run by default) or push of tag maven/<service>-client/<semver>.
-# Default allowlist: routine-service, exercise-service (current target). Not example / fitness-bff.
+# Default allowlist: routine-service, exercise-service, portfolio-service. Not example / fitness-bff.
 # POM distributionManagement server id is `github` — setup-java must use the same server-id.
 # Resolve/inventory logic lives in scripts/ (not inline YAML). Issue #15.
 name: publish-maven
@@ -15,6 +15,7 @@ on:
         options:
           - routine-service
           - exercise-service
+          - portfolio-service
       version:
         description: Contract semver without v prefix (must match pom.xml and openapi/<service>/v<version>/java)
         required: true

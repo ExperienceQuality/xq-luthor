@@ -9,7 +9,7 @@ Related: ADR 0002 (Node hey-api), ADR 0003 (Java native), publish workflows from
 - [ ] **One PR** ships the contract change and regenerated **Node + Java** clients together — never one without the other.
 - [ ] Version dir `openapi/<service>/vX.Y.Z/` matches `info.version` in `openapi/<service>/openapi.yaml` (dir is `v` + semver).
 - [ ] Regenerated output matches pinned generators (`scripts/gen-openapi-nodejs.sh`, `scripts/gen-openapi-java.sh`); local or CI `./scripts/validate.sh` is green (regen-diff + Java `mvn -B -DskipTests compile`).
-- [ ] You are publishing an **allowlisted** service for npm/Maven: `routine-service` or `exercise-service` only (not `example`, not `fitness-bff` by default).
+- [ ] You are publishing an **allowlisted** service for npm/Maven: `routine-service`, `exercise-service`, or `portfolio-service` (not `example`, not `fitness-bff` by default).
 - [ ] Target semver matches the current cut (**routine `1.2.0`**, **exercise `1.3.0`**) or a newer dir that supersedes it, using the **≥ 1.2.0** Node/Java shapes (see below). Do not cut a “new” release by editing an already-shipped version dir.
 
 ## Language shapes (current target: routine 1.2.0, exercise 1.3.0)
