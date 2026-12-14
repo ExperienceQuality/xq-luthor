@@ -1,5 +1,0 @@
-# Pinned Python toolchain for contract validation and OpenAPI codegen (ADR 0001).
-#
-# Bump these pins only via a deliberate upgrade PR; the Task 8 regen-diff gate
-# depends on byte-identical regeneration.
-openapi-spec-validator==0.7.2

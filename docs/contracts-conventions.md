@@ -59,7 +59,6 @@ Treat any of the following as **breaking** for that service’s consumers (→ *
 
 - A **generator or call-shape change** is a **client breaking change for that language**, even when the HTTP contract is unchanged. Example: switching TypeScript from openapi-fetch `client.GET("/path")` to `@hey-api/openapi-ts` flat `getRoutine(...)` ([ADR 0002](./adr/0002-openapi-nodejs-hey-api.md) / issue #10); switching Java from okhttp-gson `setBearerToken` to native `setRequestInterceptor` ([ADR 0003](./adr/0003-openapi-java-native.md) / issue #23).
 - **Do not** apply a new generator or call shape in place to a published version dir (`v1.0.0`, `v1.1.0`, …). Ship the new shape only under a new version dir. On **legacy services** (`routine-service`, `exercise-service`, `fitness-bff`, `example`), modern TypeScript/Java toolchains start at semver **≥ 1.2.0**; **new services** use modern toolchains from **v1.0.0** (`scripts/openapi-codegen-legacy.mjs`).
-- Python keeps its existing generator unless a separate ADR changes it; the same immutability rule applies.
 
 ### Deprecation
 
@@ -86,7 +85,7 @@ Example: do not strip `listRoutines` from `openapi/routine-service/v1.1.0/`; int
 
 ## Generated code
 
-- Everything under `openapi/<service_name>/<version>/{nodejs,python,java}/` is machine-generated. Never hand-edit it; fix the contract or the generator instead.
+- Everything under `openapi/<service_name>/<version>/{nodejs,java}/` is machine-generated. Never hand-edit it; fix the contract or the generator instead.
 - Regeneration procedure:
   1. Change the contract (`openapi.yaml`).
   2. Create a new `<version>` directory when immutability requires it (per above).
@@ -101,13 +100,11 @@ Example: do not strip `listRoutines` from `openapi/routine-service/v1.1.0/`; int
 - `nodejs` clients publish as npm packages to GitHub Packages (`npm.pkg.github.com`).
 - `java` clients publish as Maven artifacts to GitHub Packages (`maven.pkg.github.com`).
 - Published package versions match the contract version dir.
-- `python` clients distribute as built `wheel` + `sdist` assets on a GitHub Release — no registry involved (GitHub Packages has no PyPI endpoint):
-  `uv pip install 'https://github.com/ExperienceQuality/xq-luthor/releases/download/<tag>/<package>-<semver>-py3-none-any.whl'`
+- **Python clients are not generated or published from this repo.** Historical wheels remain on GitHub Releases under `py/…` tags only; do not cut new Python client releases here.
 - Tag scheme (one tag → one package version; ecosystems stay independent):
 
   | Ecosystem | Tag | Example |
   |-----------|-----|---------|
-  | Python | `py/<pyproject-name>/<semver>` | `py/xq-routine-service-client/1.2.0` |
   | npm | `npm/<service>-client/<semver>` | `npm/routine-service-client/1.2.0` |
   | Maven | `maven/<service>-client/<semver>` | `maven/routine-service-client/1.2.0` |
 
@@ -132,17 +129,6 @@ Workflows: `.github/workflows/publish-npm.yml` and `.github/workflows/publish-ma
    - `git tag maven/routine-service-client/1.2.0 && git tag maven/exercise-service-client/1.2.0`
    - `git push origin --tags` (or push each tag). Tag pushes always publish for real (not dry-run).
 5. Node publishes the committed hey-api `dist/` (JS + `.d.ts`) from `openapi/<service>/v1.2.0/nodejs` — not regenerated `1.1.0` openapi-fetch clients. Java publishes the native (`library=native`) tree under `…/v1.2.0/java`.
-
-### Python release procedure
-
-Run after the contract+clients PR merges and the `py/` tag is pushed:
-
-1. `uv build --out-dir <dist-dir> <package-dir>` — emits `<pkg>-<semver>.tar.gz` and `<pkg>-<semver>-py3-none-any.whl`.
-2. `gh release create <tag> <dist-dir>/* --title "<package-name> <semver>" --generate-notes` — attaches both assets to the tag's release.
-3. Verify: `uv pip install '<release-asset-wheel-url>'` in a scratch venv.
-- Example:
-  - `uv pip install 'https://github.com/ExperienceQuality/xq-luthor/releases/download/py/xq-example-client/1.0.0/xq_example_client-1.0.0-py3-none-any.whl'`
-  - Fallback (no release needed, builds from source): `uv pip install 'git+https://github.com/ExperienceQuality/xq-luthor@<tag>#subdirectory=<package-dir>'`
 
 ## Deprecated releases
 

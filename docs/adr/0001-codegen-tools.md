@@ -4,15 +4,16 @@ Status: Accepted — approved at Foundation checkpoint.
 
 > **Amendment (2026-11-25, GH issue #11):** Database schema and DB client codegen were removed from `xq-luthor`. Canonical PostgreSQL DDL and DB clients belong to **xq-db** (ADR-001 there). This ADR now covers **OpenAPI → client** pipelines only.
 
+> **Amendment (2026-12-14):** OpenAPI → **python** client codegen was removed from `xq-luthor`. Supported generated clients are **nodejs** and **java** only. The historical `openapi-python-client` decision below is retained for context; legacy `py/…` GitHub Release wheels stay immutable.
+
 ## Context
 
 `xq-luthor` commits generated clients alongside hand-authored OpenAPI contracts so consumers
-need no codegen toolchain (README.md). One artifact type feeds three generation cells per
+need no codegen toolchain (README.md). One artifact type feeds two generation cells per
 service version:
 
-- `openapi/<service>/openapi.yaml` → nodejs, python, java clients (published via npm /
-  Maven on GitHub Packages, and GitHub Release wheel/sdist assets respectively;
-  `uv` git-tag install retained as source fallback).
+- `openapi/<service>/openapi.yaml` → nodejs and java clients (published via npm and
+  Maven on GitHub Packages).
 
 Hard constraints:
 
@@ -29,7 +30,6 @@ Hard constraints:
 | Artifact | Language | Selected tool | Input consumed | Version pin strategy |
 |---|---|---|---|---|
 | OpenAPI | nodejs | **openapi-typescript** (types) + **openapi-fetch** (runtime) — **superseded for ≥ 1.2.0** by [ADR 0002](./0002-openapi-nodejs-hey-api.md) | `openapi.yaml` directly | npm devDependency + committed `package-lock.json` in the pipeline workspace |
-| OpenAPI | python | **openapi-python-client** | `openapi.yaml` directly | `uv` pinned run (`uv tool run` with `==` pin or locked via `uv.lock`); pin recorded in pipeline manifest |
 | OpenAPI | java | **openapi-generator** `java` generator, `library=okhttp-gson` — **superseded for ≥ 1.2.0** by [ADR 0003](./0003-openapi-java-native.md) | `openapi.yaml` directly | Pin generator release (Maven plugin version or CLI jar/container image digest) + JDK toolchain version |
 
 ### OpenAPI → nodejs: openapi-typescript + openapi-fetch
@@ -50,7 +50,9 @@ Hard constraints:
   mutator hooks); more config surface and more release churn than this hub needs.
   Revisit if mock generation becomes a requirement.
 
-### OpenAPI → python: openapi-python-client
+### OpenAPI → python: openapi-python-client (removed from repo)
+
+> **Removed 2026-12-14** — no longer generated under `openapi/…/python/`.
 
 - Generates a complete, self-contained Python package (httpx-based client + typed
   models) with its own `pyproject.toml` — aligns directly with the `uv` git-install
@@ -93,13 +95,9 @@ Hard constraints:
 
 **Negative**
 
-- Three toolchain ecosystems must be versioned and locked: npm and Python/uv; the Java
-  cell additionally requires a JDK and pinned generator release. Regen output is only
-  deterministic when *all* of {tool version, JDK/Node/Python version} are pinned — the
-  pipeline manifest must record them together.
-- openapi-python-client imposes its runtime deps (httpx, attrs/pydantic per version)
-  on generated packages — acceptable, but a locked input to each client's
-  `pyproject`.
+- Two toolchain ecosystems must be versioned and locked: npm and Java (JDK + pinned
+  generator). Regen output is only deterministic when tool versions and runtimes are
+  pinned — the pipeline manifests must record them together.
 
 ## Alternatives (whole-approach)
 
