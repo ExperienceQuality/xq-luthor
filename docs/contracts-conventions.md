@@ -208,9 +208,9 @@ dependencies {
 }
 ```
 
-### Java auth (≥ 1.2.0 native)
+### Java auth (ADR 0003 `library=native`)
 
-Contract versions **≥ 1.2.0** use openapi-generator `library=native` ([ADR 0003](./adr/0003-openapi-java-native.md)). The native client does **not** generate `HttpBearerAuth` or `ApiClient.setBearerToken`. Inject the bearer token with `ApiClient.setRequestInterceptor` and a `Supplier<String>` (request context or `ThreadLocal` for multi-user). Set the interceptor on `ApiClient` **before** constructing `*Api`.
+On **legacy services** (`routine-service`, `exercise-service`, `fitness-bff`, `example`), contract semver **≥ 1.2.0** uses openapi-generator `library=native` ([ADR 0003](./adr/0003-openapi-java-native.md)). **New services** (e.g. portfolio-service **`1.0.0`**) use native from **v1.0.0**. The native client does **not** generate `HttpBearerAuth` or `ApiClient.setBearerToken`. Inject the bearer token with `ApiClient.setRequestInterceptor` and a `Supplier<String>` (request context or `ThreadLocal` for multi-user). Set the interceptor on `ApiClient` **before** constructing `*Api`.
 
 ```java
 import com.experiencequality.routineservice.api.RoutinesApi;
@@ -235,7 +235,7 @@ For a one-off call, leave the interceptor unset and pass a headers map (e.g. `Ma
 
 **Coexistence:** you may hold many service clients at once (e.g. routine-service + exercise-service), but only **one version of each** service. Two versions of the same artifact share Maven groupId/artifactId and Java package/class names, so they cannot coexist on one classpath.
 
-**Frozen `v1.0.0` / `v1.1.0`:** those Java clients remain okhttp-gson and still use `ApiClient.setBearerToken` / `HttpBearerAuth`. Do not call `setBearerToken` on native (≥ 1.2.0) clients — it is not present. Prefer hub docs (this file and the root README) for auth; do not treat generated package READMEs as the source of truth for the interceptor pattern.
+**Frozen `v1.0.0` / `v1.1.0` on legacy services:** those Java clients remain okhttp-gson and still use `ApiClient.setBearerToken` / `HttpBearerAuth`. Do not call `setBearerToken` on ADR 0003 native clients — it is not present. Prefer hub docs (this file and the root README) for auth; do not treat generated package READMEs as the source of truth for the interceptor pattern.
 
 ### Node.js (npm)
 
@@ -243,7 +243,7 @@ Packages: `@experiencequality/<service>-client` (e.g. current target `@experienc
 
 **Legacy clients** (`openapi/*/v1.0.0/nodejs`, `v1.1.0/nodejs`) expose `createClient(baseUrl)` and path-literal `client.GET(...)` via openapi-fetch ([ADR 0001](./adr/0001-codegen-tools.md)). Those dirs stay on that generator; do not regenerate them with ADR 0002.
 
-**Current target clients** (contract semver ≥ **1.2.0**, [ADR 0002](./adr/0002-openapi-nodejs-hey-api.md)) compile to `dist/` and export flat `operationId` functions (e.g. `getRoutine`, `createRoutine`) plus a shared `client` with `setConfig`:
+**Current target clients** ([ADR 0002](./adr/0002-openapi-nodejs-hey-api.md)): on **legacy services**, semver **≥ 1.2.0**; **new services** from **v1.0.0** (e.g. portfolio-service **`1.0.0`**). They compile to `dist/` and export flat `operationId` functions (e.g. `getRoutine`, `getPortfolioSummary`) plus a shared `client` with `setConfig`:
 
 ```ts
 import { client, getRoutine, listRoutines } from "@experiencequality/routine-service-client";
