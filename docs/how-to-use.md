@@ -1,6 +1,6 @@
 # How to use OpenAPI clients
 
-Task-oriented guide for service teams consuming **routine-service** (**`1.2.0`**) and **exercise-service** (**`1.3.0`**) clients — the [current targets](./contracts-conventions.md#current-target). Install from GitHub Packages (npm / Maven), not from paths in this repo.
+Task-oriented guide for service teams consuming **routine-service** (**`1.2.0`**), **exercise-service** (**`1.3.0`**), and **portfolio-service** (**`1.0.0`**) clients — the [current targets](./contracts-conventions.md#current-target). Install from GitHub Packages (npm / Maven), not from paths in this repo.
 
 **On this page:** [Node.js](#nodejs-adr-0002) · [Java](#java-adr-0003-librarynative)
 
@@ -12,7 +12,7 @@ For tag scheme, publish procedures, and full registry snippets, see [contracts-c
 
 | You depend on | Meaning for you |
 |---------------|-----------------|
-| **routine `1.2.0` / exercise `1.3.0`** (current) | Multi-user JWT, cursor pagination, ADR 0002 Node flat helpers, ADR 0003 Java `library=native`. Exercise `1.3.0` adds OpenAPI tags (`ExerciseLogsApi`); HTTP matches `1.2.0`. |
+| **routine `1.2.0` / exercise `1.3.0` / portfolio `1.0.0`** (current) | ADR 0002 Node flat helpers + ADR 0003 Java `library=native`. Routine/exercise: multi-user JWT, cursor pagination. Exercise `1.3.0` adds OpenAPI tags (`ExerciseLogsApi`); HTTP matches `1.2.0`. Portfolio `1.0.0` ships hey-api + native from first version (not legacy **&lt; 1.2.0** generators). |
 | **Minor** bump (e.g. 1.2.0 → 1.3.0) | Same major: wire-compatible HTTP and/or non-breaking client layout changes. Bump the dependency version for that service. |
 | **Major** bump (e.g. 1.x → 2.0.0) | Breaking HTTP or breaking **client** shape (renamed `operationId`, generator switch, required auth on formerly public routes). Plan a coordinated upgrade. |
 
@@ -22,7 +22,7 @@ Details and examples: [contracts-conventions.md — Versioning](./contracts-conv
 
 ## Node.js (ADR 0002)
 
-Packages: `@experiencequality/routine-service-client@1.2.0` and `@experiencequality/exercise-service-client@1.3.0` on `npm.pkg.github.com`. Requires **Node ≥ 24**. Token with `read:packages` (see [Node.js (npm)](./contracts-conventions.md#nodejs-npm)).
+Packages: `@experiencequality/routine-service-client@1.2.0`, `@experiencequality/exercise-service-client@1.3.0`, and `@experiencequality/portfolio-service-client@1.0.0` on `npm.pkg.github.com`. Requires **Node ≥ 24**. Token with `read:packages` (see [Node.js (npm)](./contracts-conventions.md#nodejs-npm)).
 
 ### Install
 
@@ -36,6 +36,7 @@ Packages: `@experiencequality/routine-service-client@1.2.0` and `@experiencequal
 ```bash
 npm install @experiencequality/routine-service-client@1.2.0
 npm install @experiencequality/exercise-service-client@1.3.0
+npm install @experiencequality/portfolio-service-client@1.0.0
 ```
 
 ### Base URL and bearer auth
@@ -122,6 +123,33 @@ if (exerciseLogId != null) {
 }
 ```
 
+### First call — portfolio-service
+
+```ts
+import {
+  getPortfolioSummary,
+  type Problem as PortfolioProblem,
+} from "@experiencequality/portfolio-service-client";
+
+const portfolioClient = {
+  baseUrl: process.env.XQ_PORTFOLIO_BASE_URL!,
+  auth: () => process.env.XQ_JWT!,
+};
+
+const { data: summary, error } = await getPortfolioSummary(
+  { currency: "USD" },
+  portfolioClient,
+);
+// Omit `currency` or pass `{}` for the API default (VND).
+
+if (error) {
+  const problem = error as PortfolioProblem;
+  throw new Error(`getPortfolioSummary failed: ${problem.code}`);
+}
+
+console.log(summary?.totalValue);
+```
+
 ### Errors and typed responses
 
 - Default: operations return `{ data, error, response, request }` (`throwOnError` false). Success types live under exported types such as `Routine`, `RoutinePage`, `ExerciseLog`, `Problem`.
@@ -132,7 +160,7 @@ Install and CI token notes: [contracts-conventions.md — Node.js](./contracts-c
 
 ## Java (ADR 0003, `library=native`)
 
-Maven artifacts `com.experiencequality:routine-service-client:1.2.0` and `com.experiencequality:exercise-service-client:1.3.0` from `maven.pkg.github.com`. Requires **Java 17+** (client POM compiles with 17). Classic PAT with `read:packages` for local install; consumer GitHub Actions use `GITHUB_TOKEN` with `packages: read` ([Consuming clients](./contracts-conventions.md#consuming-clients)). Gradle: [Java (Gradle)](./contracts-conventions.md#java-gradle-kotlin-dsl).
+Maven artifacts `com.experiencequality:routine-service-client:1.2.0`, `com.experiencequality:exercise-service-client:1.3.0`, and `com.experiencequality:portfolio-service-client:1.0.0` from `maven.pkg.github.com`. Requires **Java 17+** (client POM compiles with 17). Classic PAT with `read:packages` for local install; consumer GitHub Actions use `GITHUB_TOKEN` with `packages: read` ([Consuming clients](./contracts-conventions.md#consuming-clients)). Gradle: [Java (Gradle)](./contracts-conventions.md#java-gradle-kotlin-dsl).
 
 ### Install
 
@@ -156,6 +184,11 @@ Maven artifacts `com.experiencequality:routine-service-client:1.2.0` and `com.ex
     <groupId>com.experiencequality</groupId>
     <artifactId>exercise-service-client</artifactId>
     <version>1.3.0</version>
+  </dependency>
+  <dependency>
+    <groupId>com.experiencequality</groupId>
+    <artifactId>portfolio-service-client</artifactId>
+    <version>1.0.0</version>
   </dependency>
 </dependencies>
 ```
@@ -204,7 +237,7 @@ routineHttp.setRequestInterceptor(builder -> {
 RoutinesApi routines = new RoutinesApi(routineHttp);
 ```
 
-Interceptor and coexistence rules: [Java auth (≥ 1.2.0 native)](./contracts-conventions.md#java-auth-120-native).
+Interceptor and coexistence rules: [Java auth (ADR 0003 `library=native`)](./contracts-conventions.md#java-auth-adr-0003-native).
 
 ### First call — routine-service
 
@@ -257,11 +290,41 @@ try {
 }
 ```
 
+### First call — portfolio-service
+
+Use another `ApiClient` (separate base URL and package namespace).
+
+```java
+import com.experiencequality.portfolioservice.api.PortfolioApi;
+import com.experiencequality.portfolioservice.invoker.ApiClient;
+import com.experiencequality.portfolioservice.invoker.ApiException;
+import com.experiencequality.portfolioservice.model.PortfolioSummary;
+
+ApiClient portfolioHttp = new ApiClient();
+portfolioHttp.updateBaseUri(System.getenv("XQ_PORTFOLIO_BASE_URL"));
+portfolioHttp.setRequestInterceptor(builder -> {
+  String value = token.get();
+  if (value != null && !value.isBlank()) {
+    builder.header("Authorization", "Bearer " + value);
+  }
+});
+
+PortfolioApi portfolio = new PortfolioApi(portfolioHttp);
+
+try {
+  // Pass null for currency to use the API default (VND), or e.g. "USD".
+  PortfolioSummary summary = portfolio.getPortfolioSummary("USD");
+  System.out.println(summary.getTotalValue());
+} catch (ApiException e) {
+  System.err.println(e.getCode() + " " + e.getResponseBody());
+}
+```
+
 ### Errors
 
 `ApiException` carries `getCode()`, `getResponseBody()`, and `getResponseHeaders()`. Map JSON bodies to `com.experiencequality.<service>.model.Problem` with your preferred JSON mapper when you need `code` / `violations`.
 
-Frozen **1.0.0** / **1.1.0** Java clients still use okhttp-gson `setBearerToken`; do not use that on **≥ 1.2.0** native clients (**routine `1.2.0`**, **exercise `1.3.0`**).
+Frozen **`1.0.0` / `1.1.0` on legacy services** (`routine-service`, `exercise-service`, `fitness-bff`, `example`) still use okhttp-gson `setBearerToken`; do not use that on ADR 0003 native clients (**routine `1.2.0`**, **exercise `1.3.0`**, **portfolio `1.0.0`**).
 
 Optional — fetch one log by id:
 
@@ -270,4 +333,4 @@ Long exerciseLogId = 12345L; // id from listExerciseLogs, your DB, or a route pa
 exercise.getExerciseLog(exerciseLogId);
 ```
 
-You may use **routine-service** and **exercise-service** clients together, but only **one version of each** artifact on the classpath ([coexistence](./contracts-conventions.md#java-auth-120-native)).
+You may use **routine-service**, **exercise-service**, and **portfolio-service** clients together, but only **one version of each** artifact on the classpath ([coexistence](./contracts-conventions.md#java-auth-adr-0003-native)).
