@@ -4,7 +4,7 @@ This file holds canonical, human-readable knowledge for the repository. Update i
 
 ## Repository map
 
-`xq-luthor` is a contract-first hub for **OpenAPI only**. Hand-authored contracts are the source of truth; generated API clients for `nodejs` and `java` are committed alongside them so consumers need no codegen toolchain. Database schema and DB clients live in **xq-db** (decision 2026-11-25, GH issue #11). Python OpenAPI clients were removed from the repo (2026-12-14); historical `py/…` GitHub Release wheels remain immutable.
+`xq-luthor` is a contract-first hub for **OpenAPI only**. Hand-authored contracts are the source of truth; generated API clients for `nodejs` and `java` are committed alongside them so consumers need no codegen toolchain. **Python** is generated and published for **`portfolio-service` ≥ 1.0.0** only ([ADR 0004](docs/adr/0004-openapi-python-client.md), epic GH #60); other services stay Node + Java. Legacy `py/…` GitHub Release wheels remain immutable. Database schema and DB clients live in **xq-db** (decision 2026-11-25, GH issue #11).
 
 - `openapi/<service_name>/openapi.yaml` — hand-authored OpenAPI contract per service (e.g. `openapi/example/openapi.yaml`).
 - `openapi/<service_name>/<vX.Y.Z>/{nodejs,java}/` — generated clients, versioned per contract version.

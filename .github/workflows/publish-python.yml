@@ -1,0 +1,23 @@
+# Publish xq-portfolio-service-client to GitHub Releases (ADR 0004 / issue #59).
+# Explicit manual dispatch on master only. Requires org reusable workflow @v2
+# (see ADR 0004 — ExperienceQuality/.github prerequisites).
+name: publish-python
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish portfolio-service Python client
+        uses: ExperienceQuality/.github/.github/workflows/python-publish.yml@v2
+        with:
+          working-directory: openapi/portfolio-service/v1.0.0/python
+          tag-prefix: xq-portfolio-service-client-
+          python-version: "3.13"

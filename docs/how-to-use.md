@@ -2,7 +2,7 @@
 
 Task-oriented guide for service teams consuming **routine-service** (**`1.2.0`**), **exercise-service** (**`1.3.0`**), and **portfolio-service** (**`1.0.0`**) clients — the [current targets](./contracts-conventions.md#current-target). Install from GitHub Packages (npm / Maven), not from paths in this repo.
 
-**On this page:** [Node.js](#nodejs-adr-0002) · [Java](#java-adr-0003-librarynative)
+**On this page:** [Node.js](#nodejs-adr-0002) · [Java](#java-adr-0003-librarynative) · [Python (portfolio)](#python-portfolio-service-adr-0004)
 
 For tag scheme, publish procedures, and full registry snippets, see [contracts-conventions.md](./contracts-conventions.md) ([Distribution](./contracts-conventions.md#distribution), [Consuming clients](./contracts-conventions.md#consuming-clients)). For semver rules when we ship a new contract dir, see [Versioning](./contracts-conventions.md#versioning).
 
@@ -18,7 +18,7 @@ For tag scheme, publish procedures, and full registry snippets, see [contracts-c
 
 Details and examples: [contracts-conventions.md — Versioning](./contracts-conventions.md#versioning).
 
-**Python:** not supported from **xq-luthor** (no generated `python/` trees; no new `py/…` releases). Legacy wheels on GitHub Releases are historical only.
+**Python:** **`portfolio-service` `1.0.0` only** ([ADR 0004](./adr/0004-openapi-python-client.md)) — GitHub Release wheel `xq-portfolio-service-client-v1.0.0`. Other services have no Python client here. Legacy **`py/…`** release wheels stay immutable.
 
 ## Node.js (ADR 0002)
 
@@ -325,6 +325,55 @@ try {
 `ApiException` carries `getCode()`, `getResponseBody()`, and `getResponseHeaders()`. Map JSON bodies to `com.experiencequality.<service>.model.Problem` with your preferred JSON mapper when you need `code` / `violations`.
 
 Frozen **`1.0.0` / `1.1.0` on legacy services** (`routine-service`, `exercise-service`, `fitness-bff`, `example`) still use okhttp-gson `setBearerToken`; do not use that on ADR 0003 native clients (**routine `1.2.0`**, **exercise `1.3.0`**, **portfolio `1.0.0`**).
+
+## Python (portfolio-service, ADR 0004)
+
+Package **`xq-portfolio-service-client@1.0.0`** (`import xq_portfolio_service_client`). Requires **Python ≥ 3.11** (CI uses 3.13). HTTP runtime is **`httpx2`** — import transports and timeouts from `httpx2`, not `httpx`.
+
+### Install
+
+```bash
+uv pip install "https://github.com/ExperienceQuality/xq-luthor/releases/download/xq-portfolio-service-client-v1.0.0/xq_portfolio_service_client-1.0.0-py3-none-any.whl"
+```
+
+If this repo is private, download the wheel with `gh release download xq-portfolio-service-client-v1.0.0` and install the local file.
+
+### Sync client
+
+```python
+import os
+from decimal import Decimal
+
+from xq_portfolio_service_client import AuthenticatedClient
+from xq_portfolio_service_client.api.portfolio import get_portfolio_summary
+from xq_portfolio_service_client.types import UNSET
+
+client = AuthenticatedClient(
+    base_url="https://portfolio.example",
+    token=os.environ["XQ_JWT"],  # `prefix` defaults to Bearer
+)
+
+with client as client:
+    # Omit currency kwarg to send schema default ?currency=VND
+    summary = get_portfolio_summary.sync(client=client)
+    if summary is None:
+        raise RuntimeError("unexpected empty response")
+    units = Decimal(summary.assets[0].units)  # DecimalString fields are str on the wire
+```
+
+### Async client
+
+```python
+from xq_portfolio_service_client import AuthenticatedClient
+from xq_portfolio_service_client.api.portfolio import get_portfolio_summary
+
+client = AuthenticatedClient(base_url="https://portfolio.example", token="…")
+
+async with client as client:
+    summary = await get_portfolio_summary.asyncio(client=client, currency=UNSET)
+```
+
+Health probes (`GET /livez`, `GET /readyz`) use `xq_portfolio_service_client.api.health.liveness` and `.readiness` with a plain `Client` (no auth). Problem JSON (`application/problem+json`) maps to `xq_portfolio_service_client.models.Problem`.
 
 Optional — fetch one log by id:
 
