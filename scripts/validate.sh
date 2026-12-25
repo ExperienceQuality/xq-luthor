@@ -8,7 +8,7 @@
 #     pin: SPEC_VALIDATOR_VERSION below)
 #   * <service> dir name is lowercase kebab-case
 #   * info.version has a matching v<info.version>/ dir containing
-#     {nodejs,java}/ subdirectories
+#     {nodejs,java}/ subdirectories (and {python}/ when opted in — ADR 0004)
 #
 # Check 2 -- legacy codegen gate (issue #49):
 #   * scripts/check-openapi-codegen-legacy.sh asserts openapi-codegen-legacy.mjs
@@ -26,7 +26,10 @@
 #     `git status --porcelain` must show no untracked files under openapi/.
 #     Any diff or untracked file = committed output drifted from the contract.
 #
-# Check 5 -- Java client compile (issue #26 / ADR 0003):
+# Check 5 -- portfolio Python client (issue #58 / ADR 0004):
+#   * ruff, mypy --strict, uv build, mock-transport smoke (portfolio-service only)
+#
+# Check 6 -- Java client compile (issue #26 / ADR 0003):
 #   * for each current openapi/<service>/v<info.version>/java tree discovered
 #     in check 1, run `mvn -B -DskipTests compile` (JDK 21 in CI)
 #   * fails on any compile error; does not patch pom compiler target
@@ -83,6 +86,10 @@ for SPEC in openapi/*/openapi.yaml; do
         [ -d "$VERSION_DIR/$lang" ] \
             || die "missing generated dir $VERSION_DIR/$lang"
     done
+    if node "$SCRIPT_DIR/openapi-codegen-python.mjs" "$SERVICE" "$INFO_VERSION"; then
+        [ -d "$VERSION_DIR/python" ] \
+            || die "missing generated dir $VERSION_DIR/python (Python opted in)"
+    fi
 
     printf '%s\t%s\n' "$SERVICE" "v$INFO_VERSION" >> "$PAIRS_FILE"
 done
@@ -101,6 +108,9 @@ say "regenerating clients (regen-diff check)"
 while IFS="$(printf '\t')" read -r SERVICE VERSION; do
     [ -n "$SERVICE" ] || continue
     ./scripts/gen-openapi-nodejs.sh --service "$SERVICE" --version "$VERSION"
+    if node "$SCRIPT_DIR/openapi-codegen-python.mjs" "$SERVICE" "${VERSION#v}"; then
+        ./scripts/gen-openapi-python.sh --service "$SERVICE" --version "$VERSION" --force
+    fi
     ./scripts/gen-openapi-java.sh --service "$SERVICE" --version "$VERSION"
 done < "$PAIRS_FILE"
 
@@ -121,7 +131,37 @@ if [ -n "$UNTRACKED" ]; then
     die "untracked files under openapi/; commit regenerated output or remove strays"
 fi
 
-# --- Check 5: Java client compile (JDK 21 in CI) -----------------------------
+# --- Check 5: portfolio Python client ----------------------------------------
+say "checking portfolio-service Python client (ruff, mypy, build, smoke)"
+
+PYTHON_DIR=""
+while IFS="$(printf '\t')" read -r SERVICE VERSION; do
+    [ -n "$SERVICE" ] || continue
+    if node "$SCRIPT_DIR/openapi-codegen-python.mjs" "$SERVICE" "${VERSION#v}"; then
+        PYTHON_DIR="openapi/$SERVICE/$VERSION/python"
+        break
+    fi
+done < "$PAIRS_FILE"
+
+if [ -n "$PYTHON_DIR" ]; then
+    [ -f "$PYTHON_DIR/pyproject.toml" ] || die "missing $PYTHON_DIR/pyproject.toml"
+    say "ruff check $PYTHON_DIR"
+    (cd "$PYTHON_DIR" && uv run ruff check .) || die "ruff check failed: $PYTHON_DIR"
+    say "mypy --strict $PYTHON_DIR"
+    (
+        cd "$PYTHON_DIR"
+        uv run --project "$ROOT" mypy --strict xq_portfolio_service_client
+    ) || die "mypy failed: $PYTHON_DIR"
+    say "uv build $PYTHON_DIR"
+    (cd "$PYTHON_DIR" && uv build) || die "uv build failed: $PYTHON_DIR"
+    say "portfolio Python smoke"
+    (
+        cd "$PYTHON_DIR"
+        uv run --project "$ROOT" python "$ROOT/scripts/validate-python-portfolio-smoke.py"
+    ) || die "portfolio Python smoke failed"
+fi
+
+# --- Check 6: Java client compile (JDK 21 in CI) -----------------------------
 say "compiling Java clients (mvn -B -DskipTests compile)"
 command -v mvn >/dev/null 2>&1 || die "mvn not found on PATH"
 

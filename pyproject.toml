@@ -1,7 +1,7 @@
 [project]
 name = "xq-luthor"
 version = "0.1.0"
-description = "Add your description here"
+description = "OpenAPI contracts and generated API clients"
 readme = "README.md"
 authors = [
     { name = "chauhaidang", email = "chauhaidang1@gmail.com" }
@@ -11,7 +11,19 @@ dependencies = []
 
 [project.scripts]
 xq-luthor = "xq_luthor:main"
+ci-publish = "xq_luthor.ci:publish"
 
 [build-system]
 requires = ["uv_build>=0.12.10,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv.workspace]
+members = [
+    "openapi/portfolio-service/v1.0.0/python",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.14.0",
+    "ruff>=0.9.0",
+]

@@ -86,6 +86,7 @@ Example: do not strip `listRoutines` from `openapi/routine-service/v1.1.0/`; int
 ## Generated code
 
 - Everything under `openapi/<service_name>/<version>/{nodejs,java}/` is machine-generated. Never hand-edit it; fix the contract or the generator instead.
+- **`python/`** is generated only for services opted into [ADR 0004](./adr/0004-openapi-python-client.md) (`scripts/openapi-codegen-python.mjs`; today **`portfolio-service` ≥ `1.0.0`**).
 - Regeneration procedure:
   1. Change the contract (`openapi.yaml`).
   2. Create a new `<version>` directory when immutability requires it (per above).
@@ -100,13 +101,14 @@ Example: do not strip `listRoutines` from `openapi/routine-service/v1.1.0/`; int
 - `nodejs` clients publish as npm packages to GitHub Packages (`npm.pkg.github.com`).
 - `java` clients publish as Maven artifacts to GitHub Packages (`maven.pkg.github.com`).
 - Published package versions match the contract version dir.
-- **Python clients are not generated or published from this repo.** Historical wheels remain on GitHub Releases under `py/…` tags only; do not cut new Python client releases here.
+- **Python** — only **`portfolio-service` `1.0.0`** is generated and published from this repo ([ADR 0004](./adr/0004-openapi-python-client.md)): package `xq-portfolio-service-client` / import `xq_portfolio_service_client`, GitHub Release tag `xq-portfolio-service-client-v{semver}` (workflow `.github/workflows/publish-python.yml`). Runtime dependency is **`httpx2`** (not `httpx`); custom transports and timeouts import from `httpx2`. `DecimalString` fields (e.g. `Money.amount`, `PortfolioAssetSummary.units`) arrive as **`str`** — wrap with `decimal.Decimal` for arithmetic. Historical wheels under legacy **`py/…`** tags stay immutable; do not cut new `py/…` tags.
 - Tag scheme (one tag → one package version; ecosystems stay independent):
 
   | Ecosystem | Tag | Example |
   |-----------|-----|---------|
   | npm | `npm/<service>-client/<semver>` | `npm/routine-service-client/1.2.0` |
   | Maven | `maven/<service>-client/<semver>` | `maven/routine-service-client/1.2.0` |
+  | Python (GitHub Releases) | `xq-<service>-client-v<semver>` | `xq-portfolio-service-client-v1.0.0` |
 
   For OpenAPI clients, `<semver>` is the contract version dir minus the `v` prefix. `<service>` is kebab-case (`routine-service`, `exercise-service`). Do **not** put `@experiencequality/` or `com.experiencequality:` in the tag.
 
@@ -151,7 +153,13 @@ GitHub Packages requires a token to install npm and Maven packages, even public 
 - locally: a classic personal access token with `read:packages`;
 - in a consumer repo's GitHub Actions: the built-in `GITHUB_TOKEN` with `permissions: packages: read`. If a package is private, also grant the consumer repo access under the package's *Package settings → Manage Actions access*.
 
-Python clients need no token (public repo release assets and git tags; see [Distribution](#distribution)). If the repo ever goes private, release-asset URLs and git installs both require repo access — prefer the git+ssh form then.
+**Python (portfolio-service `1.0.0` only)** — install the wheel from its GitHub Release ([Distribution](#distribution)). On a public repo, release asset URLs need no token. If the repo is private, use `gh release download` with a token that can read releases, or `GITHUB_TOKEN` / classic PAT with `repo` in CI.
+
+```bash
+uv pip install "https://github.com/ExperienceQuality/xq-luthor/releases/download/xq-portfolio-service-client-v1.0.0/xq_portfolio_service_client-1.0.0-py3-none-any.whl"
+```
+
+Legacy **`py/…`** wheels are historical only; use the tag scheme above for new portfolio releases.
 
 ### Java (Maven)
 

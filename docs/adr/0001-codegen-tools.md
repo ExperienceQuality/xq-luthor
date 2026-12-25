@@ -4,7 +4,7 @@ Status: Accepted — approved at Foundation checkpoint.
 
 > **Amendment (2026-11-25, GH issue #11):** Database schema and DB client codegen were removed from `xq-luthor`. Canonical PostgreSQL DDL and DB clients belong to **xq-db** (ADR-001 there). This ADR now covers **OpenAPI → client** pipelines only.
 
-> **Amendment (2026-12-14):** OpenAPI → **python** client codegen was removed from `xq-luthor`. Supported generated clients are **nodejs** and **java** only. The historical `openapi-python-client` decision below is retained for context; legacy `py/…` GitHub Release wheels stay immutable.
+> **Amendment (2026-12-25):** Reversing the 2026-12-14 removal (PR #53), OpenAPI → **python** client codegen is restored for **`portfolio-service` `>= 1.0.0`** under [ADR 0004](./0004-openapi-python-client.md) (`openapi-python-client==0.30.0`, `httpx2`, GitHub Releases via `python-publish.yml`). Legacy `py/…` GitHub Release wheels stay immutable.
 
 ## Context
 
@@ -30,6 +30,7 @@ Hard constraints:
 | Artifact | Language | Selected tool | Input consumed | Version pin strategy |
 |---|---|---|---|---|
 | OpenAPI | nodejs | **openapi-typescript** (types) + **openapi-fetch** (runtime) — **superseded for ≥ 1.2.0** by [ADR 0002](./0002-openapi-nodejs-hey-api.md) | `openapi.yaml` directly | npm devDependency + committed `package-lock.json` in the pipeline workspace |
+| OpenAPI | python | **openapi-python-client** — **superseded for `portfolio-service` ≥ 1.0.0** by [ADR 0004](./0004-openapi-python-client.md) | `openapi.yaml` directly | Pinned in `pipeline/python/requirements-pins.txt` and `scripts/gen-openapi-python.sh` via `uv tool run` |
 | OpenAPI | java | **openapi-generator** `java` generator, `library=okhttp-gson` — **superseded for ≥ 1.2.0** by [ADR 0003](./0003-openapi-java-native.md) | `openapi.yaml` directly | Pin generator release (Maven plugin version or CLI jar/container image digest) + JDK toolchain version |
 
 ### OpenAPI → nodejs: openapi-typescript + openapi-fetch
@@ -50,9 +51,9 @@ Hard constraints:
   mutator hooks); more config surface and more release churn than this hub needs.
   Revisit if mock generation becomes a requirement.
 
-### OpenAPI → python: openapi-python-client (removed from repo)
+### OpenAPI → python: openapi-python-client
 
-> **Removed 2026-12-14** — no longer generated under `openapi/…/python/`.
+> **Restored for `portfolio-service` ≥ 1.0.0** under [ADR 0004](./0004-openapi-python-client.md). Other services: not generated.
 
 - Generates a complete, self-contained Python package (httpx-based client + typed
   models) with its own `pyproject.toml` — aligns directly with the `uv` git-install
