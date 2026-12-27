@@ -145,8 +145,10 @@ done < "$PAIRS_FILE"
 
 if [ -n "$PYTHON_DIR" ]; then
     [ -f "$PYTHON_DIR/pyproject.toml" ] || die "missing $PYTHON_DIR/pyproject.toml"
+    say "uv sync (workspace + dev tools for portfolio Python checks)"
+    uv sync --all-packages --group dev
     say "ruff check $PYTHON_DIR"
-    (cd "$PYTHON_DIR" && uv run ruff check .) || die "ruff check failed: $PYTHON_DIR"
+    (cd "$PYTHON_DIR" && uv run --project "$ROOT" ruff check .) || die "ruff check failed: $PYTHON_DIR"
     say "mypy --strict $PYTHON_DIR"
     (
         cd "$PYTHON_DIR"
