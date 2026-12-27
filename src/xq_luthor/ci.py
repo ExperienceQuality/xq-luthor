@@ -9,7 +9,8 @@ def publish() -> None:
     if dist.exists():
         for child in dist.iterdir():
             child.unlink()
-    completed = subprocess.run(["uv", "build"], check=False)
+    # Workspace members default to the repo-root dist/; publish workflow expects cwd/dist/.
+    completed = subprocess.run(["uv", "build", "--out-dir", "dist"], check=False)
     if completed.returncode != 0:
         sys.exit(completed.returncode)
     if not dist.is_dir() or not any(dist.iterdir()):
